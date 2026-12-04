@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en-GB">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Compare the growth of UK investment wrappers.">
+    <title>UK Investment Simulator</title>
+    <link rel="stylesheet" href="./src/style.css">
+</head>
+
+<body>
+    <main>
+        <header>
+            <h1>UK Investment Simulator</h1>
+            <p>Explore how contributions, compounding and UK tax wrappers interact. An educational model, not financial
+                advice.</p>
+        </header>
+        <nav class="tabs" role="tablist" aria-label="Page sections">
+            <button id="simulator-tab" type="button" role="tab" aria-selected="true"
+                aria-controls="simulator-panel">Simulator</button>
+            <button id="information-tab" type="button" role="tab" aria-selected="false"
+                aria-controls="information-panel" tabindex="-1">Information</button>
+        </nav>
+        <div id="simulator-panel" role="tabpanel" aria-labelledby="simulator-tab">
+            <form id="inputs">
+                <h2>Assumptions</h2>
+                <div class="fields">
+                    <label>Start age <input name="startAge" type="number" min="18" max="99" step="1" value="18"
+                            required></label>
+                    <label>End age <input name="endAge" type="number" min="19" max="100" step="1" value="65"
+                            required></label>
+                    <label>Opening balance (£) <input name="initial" type="number" min="0" max="10000000" step="any"
+                            value="0" required></label>
+                    <label>Monthly investment (£) <input name="monthly" type="number" min="0" max="100000" step="any"
+                            value="80" required></label>
+                    <label>Annual investment return (%) <input name="annualReturn" type="number" min="-50" max="30"
+                            step="any" value="7" required></label>
+                    <label>Annual fees (%) <input name="fee" type="number" min="0" max="10" step="any" value="0.25"
+                            required></label>
+                    <label>Inflation (%) <input name="inflation" type="number" min="-5" max="20" step="any" value="2"
+                            required></label>
+                    <label>Child's start age (JISA) <input name="childAge" type="number" min="0" max="17" step="1"
+                            value="0" required></label>
+                </div>
+                <details>
+                    <summary>Additional assumptions</summary>
+                    <div class="fields">
+                        <label>Annual contribution increase (%) <input name="increase" type="number" min="-20" max="20"
+                                step="any" value="0" required></label>
+                        <label>Cash ISA interest (%) <input name="cashReturn" type="number" min="-5" max="20" step="any"
+                                value="3.5" required></label>
+                        <label>Relevant annual earnings (£) <input name="earnings" type="number" min="0" max="10000000"
+                                step="any" value="30000" required></label>
+                        <label>Dividend yield (included in return, %) <input name="dividendYield" type="number" min="0"
+                                max="20" step="any" value="2" required></label>
+                        <label>Dividend tax rate (%) <select name="dividendTax">
+                                <option value="0">0</option>
+                                <option value="10.75" selected>10.75</option>
+                                <option value="35.75">35.75</option>
+                                <option value="39.35">39.35</option>
+                            </select></label>
+                        <label>Capital gains tax rate (%) <select name="capitalGainsTax">
+                                <option value="0">0</option>
+                                <option value="18" selected>18</option>
+                                <option value="24">24</option>
+                            </select></label>
+                        <label>Pension withdrawal tax (%) <input name="pensionTax" type="number" min="0" max="60"
+                                step="any" value="20" required></label>
+                    </div>
+                </details>
+                <div class="toolbar"><button type="reset">Reset assumptions</button><span id="duration"></span></div>
+                <p id="error" role="status" class="error" hidden></p>
+            </form>
+            <section aria-labelledby="growth-heading">
+                <h2 id="growth-heading">Projected growth</h2>
+                <div class="toolbar">
+                    <label><input type="checkbox" id="real"> Today's money</label>
+                    <label><input type="checkbox" id="net"> After tax / charges</label>
+                    <button type="button" id="replay">Replay animation</button>
+                </div>
+                <div class="toolbar allocation-toolbar">
+                    <label>Allocation <select id="allocation-mode">
+                            <option value="independent">Independent comparison</option>
+                            <option value="equal">Shared · equal</option>
+                            <option value="weighted">Shared · weighted</option>
+                            <option value="priority">Shared · priority</option>
+                            <option value="custom">Shared · custom amounts</option>
+                        </select></label>
+                    <label id="total-control" hidden><input type="checkbox" id="show-total" checked> Total
+                        portfolio</label>
+                </div>
+                <div class="legend" id="legend"></div>
+                <p class="muted" id="allocation-note"></p>
+                <svg id="chart" viewBox="0 0 760 330" role="img" aria-label="Investment growth chart"></svg>
+                <p class="muted" id="chart-note">Select a year below to inspect the forecast.</p>
+                <label class="year-control">Inspect forecast: <strong id="year-label"></strong><input id="year"
+                        type="range" min="0" max="47" value="47" step="1"></label>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Wrapper</th>
+                                <th>Paid in</th>
+                                <th>Bonus / relief</th>
+                                <th>Balance</th>
+                                <th>Accessible net*</th>
+                                <th id="unused-heading">Unused budget</th>
+                            </tr>
+                        </thead>
+                        <tbody id="results"></tbody>
+                    </table>
+                </div>
+                <p class="muted">* Estimated full withdrawal, not a tax return. Contributions, boosts and unused budget
+                    are nominal historical totals; the opening balance is excluded. In shared modes, unused budget is
+                    shown on the total row only; unallocated cash does not grow. JISA belongs to the child, so the total
+                    combines two owners.</p>
+            </section>
+            <section>
+                <h2>Equations</h2>
+                <p class="muted">Monthly contributions are added at the end of each month. Click a function name to
+                    inspect its TypeScript source on GitHub.</p>
+                <div id="equations"></div>
+            </section>
+        </div>
+        <div id="information-panel" role="tabpanel" aria-labelledby="information-tab" hidden>
+            <section aria-labelledby="wrappers-heading">
+                <h2 id="wrappers-heading">Investment wrappers</h2>
+                <p>UK tax year 2026/27 (6 April 2026 – 5 April 2027). An investment wrapper is an account with
+                    particular tax and access rules, rather than an investment itself.</p>
+                <div class="table-wrap reference-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Wrapper</th>
+                                <th scope="col">Annual allowance (2026/27)</th>
+                                <th scope="col">Tax treatment / benefit</th>
+                                <th scope="col">Access</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>GIA</strong><br>General Investment Account</td>
+                                <td>No statutory contribution cap</td>
+                                <td>Dividends and realised gains may be taxable.</td>
+                                <td>Normally accessible at any time, subject to provider terms.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Stocks &amp; Shares ISA</strong><br>Individual Savings Account</td>
+                                <td>£20,000*</td>
+                                <td>Investment income and gains are tax-free.</td>
+                                <td>Open from 18; normally withdraw at any time.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>SIPP</strong><br>Self-Invested Personal Pension</td>
+                                <td>£60,000 standard gross allowance†</td>
+                                <td>Tax relief on eligible contributions; sheltered growth; withdrawals may be taxable.
+                                </td>
+                                <td>Normally 55, rising to 57 on 6 April 2028; model uses 57.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>LISA</strong><br>Lifetime ISA</td>
+                                <td>£4,000*</td>
+                                <td>25% government bonus, up to £1,000 each year; tax-free growth.</td>
+                                <td>Open at 18–39; pay in until 50; qualifying first home, age 60 or qualifying terminal
+                                    illness; otherwise normally a 25% charge.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>JISA</strong><br>Junior ISA</td>
+                                <td>£9,000</td>
+                                <td>Tax-free savings and investment growth for a child.</td>
+                                <td>Money belongs to child; normally accessible from 18, when it becomes an adult ISA.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Cash ISA</strong></td>
+                                <td>£20,000*</td>
+                                <td>Tax-free interest.</td>
+                                <td>Open from 18; access depends on account terms.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="muted">* The £20,000 annual adult ISA allowance is shared between ISA types, including the
+                    £4,000 LISA limit. The JISA has a separate allowance.</p>
+                <p class="muted">† The pension annual allowance covers all pensions, including employer contributions.
+                    It is not a hard contribution cap. Personal tax relief is generally limited by relevant UK earnings,
+                    with up to £3,600 gross for eligible people with low or no earnings. Tapering, carry-forward and
+                    flexible access can change the allowance.</p>
+            </section>
+            <section>
+                <h2>Allocation strategies</h2>
+                <p>Independent compares alternative scenarios; shared modes divide one budget among selected accounts.
+                    Equal and weighted modes redistribute contributions blocked by an allowance or age rule among
+                    remaining accounts with positive weights. Priority fills accounts in rank order (1 first; ties use
+                    displayed order). Custom amounts are monthly targets; an over-budget request is reduced
+                    proportionally, and any unused amount stays uninvested.</p>
+                <p>In shared modes the opening pot is split by the same strategy (custom uses its targets as weights),
+                    without tax relief or allowance usage. All rules are applied on simulated year boundaries. A total
+                    is a combined adult and child balance, not one person's accessible wealth.</p>
+            </section>
+            <section>
+                <h2>Model assumptions</h2>
+                <p>Educational, deterministic forecast, not an investment recommendation. Rules are a simplified 2026/27
+                    snapshot, not a prediction of future legislation. Choose independent forecasts or a shared budget.
+                    These are experiments, not recommended allocations.</p>
+                <details>
+                    <summary>Limitations and official sources</summary>
+                    <ul>
+                        <li>Each simulated year is treated as a full tax year; ages advance on year boundaries. Opening
+                            balance is already invested; no allowance usage or bonus is assigned to it. GIA opening cost
+                            basis equals its balance.</li>
+                        <li>Independent forecasts use separate hypothetical allowances. Shared forecasts enforce the
+                            combined adult ISA cap across ISA, Cash ISA and LISA; the child has a separate allowance
+                            after JISA conversion at 18.</li>
+                        <li>LISA assumes eligible new accounts only (18–39), contributions cease at 50; standard 25%
+                            charge applies before 60. Home purchase and terminal illness exceptions are not modelled.
+                        </li>
+                        <li>SIPP assumes 20% relief at source and no higher-rate reclaim, employer contributions,
+                            carry-forward, taper or MPAA. Contributions stop at 75. Age 57 is used throughout for
+                            long-term access, rather than age 55 before April 2028. Withdrawal uses a flat tax rate on
+                            the taxable portion and assumes unused lump sum allowance.</li>
+                        <li>GIA dividends are estimated monthly and tax is paid from the pot; dividend and CGT
+                            exemptions are assumed wholly available. Gains are realised only at the selected withdrawal
+                            year. No tax-band interactions or loss relief.</li>
+                        <li>Cash ISA uses its own interest rate without investment fees. Returns are constant, with no
+                            market volatility. All rates, allowances and earnings are held constant except the optional
+                            contribution escalation.</li>
+                    </ul>
+                    <p>GOV.UK: <a href="https://www.gov.uk/individual-savings-accounts">ISA</a> · <a
+                            href="https://www.gov.uk/lifetime-isa">LISA</a> · <a
+                            href="https://www.gov.uk/lifetime-isa/withdrawing-money-from-your-lifetime-isa">LISA
+                            withdrawals</a> · <a href="https://www.gov.uk/junior-individual-savings-accounts">JISA</a> ·
+                        <a
+                            href="https://www.gov.uk/government/publications/rates-and-allowances-pension-schemes/pension-schemes-rates">Pension
+                            allowances</a> · <a
+                            href="https://www.gov.uk/hmrc-internal-manuals/pensions-tax-manual/ptm028000">Pension
+                            age</a> · <a href="https://www.gov.uk/tax-on-dividends">Dividends</a> · <a
+                            href="https://www.gov.uk/guidance/capital-gains-tax-rates-and-allowances">CGT</a>.</p>
+                </details>
+            </section>
+        </div>
+        <footer>
+            UK Investment Simulator · v0.4.0 ·
+            <a href="https://github.com/paul-marquick/uk-investment-simulator" target="_blank"
+                rel="noopener noreferrer">GitHub</a>
+        </footer>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+</body>
+
+</html>
