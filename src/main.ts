@@ -1,10 +1,10 @@
-import { defaults, eligible, forecast, monthlyRate, realValue, pensionContribution, lisaContribution, wrappers, type Inputs, type Wrapper, type Point } from './simulator';
-import { drawChart, type Series, type SeriesId } from './chart';
+import { defaults, eligible, forecast, futureValue, monthlyRate, realValue, pensionContribution, lisaContribution, wrappers, type Inputs, type Wrapper, type Point } from './simulator';
+import { drawChart, chartYearAt, type Series, type SeriesId } from './chart';
 import { amounts, forecastPortfolio, independentAllocation, type Mode, type Allocation } from './allocation';
 import simulatorSource from './simulator.ts?raw';
 import allocationSource from './allocation.ts?raw';
 
-const repository = 'https://github.com/paul-marquick/uk-investment-simulator/blob/main/src/';
+const repository = 'https://github.com/paul-marquick/uk-investment-simulator/blob/master/src/';
 // Read the actual source at build time so line anchors follow edits automatically.
 function sourceLink(name: string): string {
   for (const [file, source] of [['simulator.ts', simulatorSource], ['allocation.ts', allocationSource]]) {
@@ -50,7 +50,16 @@ function calculate(): void {
   }
 }
 function refreshAllocation(): void {
-  const initial = independentAllocation(inputs.monthly, visible);
+  const action = visible.size ? 'Deselect all wrappers' : 'Select all wrappers';
+  const toggle = element<HTMLButtonElement>('toggle-wrappers');
+  toggle.title = action;
+  toggle.setAttribute('aria-label', action);
+  document.getElementById('toggle-wrapper-marks')!.setAttribute('d', visible.size
+    ? 'M3 3l4 4m0-4L3 7M3 10l4 4m0-4l-4 4M3 17l4 4m0-4l-4 4'
+    : 'M2 5l2 2 4-4M2 12l2 2 4-4M2 19l2 2 4-4');
+  for (const checkbox of document.querySelectorAll<HTMLInputElement>('[data-wrapper]')) {
+    checkbox.checked = visible.has(checkbox.dataset.wrapper as Wrapper);
+  }
   for (const w of wrappers) {
     const control = element<HTMLInputElement>(`amount-${w.id}`);
     const label = element(`amount-label-${w.id}`);
@@ -62,10 +71,15 @@ function refreshAllocation(): void {
     if (allocation.mode === 'custom') { control.value = String(allocation.custom[w.id]); control.max = '100000'; control.step = 'any'; label.textContent = 'Target £/month'; }
     control.min = allocation.mode === 'priority' ? '1' : '0';
     label.hidden = control.hidden;
-    const first = portfolio ? portfolio.firstMonth[w.id] : visible.has(w.id) ? (series[w.id][1]?.paid ?? 0) / 12 : initial[w.id];
-    value.textContent = shared() ? `${pennies.format(first)} first month` : '';
+    value.textContent = portfolio ? `${pennies.format(portfolio.firstMonth[w.id])} first month` : '';
   }
   element('total-control').hidden = !shared();
+  const summary = element('budget-summary');
+  summary.hidden = !portfolio;
+  if (portfolio) {
+    const invested = Object.values(portfolio.firstMonth).reduce((sum, cost) => sum + cost, 0);
+    summary.textContent = `First month · Budget ${pennies.format(inputs.monthly)} · Invested ${pennies.format(invested)} · Unallocated ${pennies.format(Math.max(0, inputs.monthly - invested))}`;
+  }
   element('allocation-note').textContent = !shared() ? 'Each selected wrapper receives the full monthly budget in a separate scenario.' :
     `One shared budget of ${pennies.format(inputs.monthly)}/month. ${allocation.mode === 'custom' ? 'Targets are capped; over-budget targets scale down and unused cash stays outside.' : allocation.mode === 'priority' ? 'Lower rank numbers are funded first; ties follow displayed order.' : 'Unused capacity is redistributed to eligible selected wrappers with positive weights.'} ${portfolio && portfolio.openingUnused > .005 ? `${pennies.format(portfolio.openingUnused)} of the opening pot is unallocated.` : ''}`;
 }
@@ -88,6 +102,7 @@ function graphValue(point: Point): number | null {
 }
 function render(animate = false, rescale = false, transition = false): void {
   const year = Number(slider.value);
+  renderExample(year);
   element('year-label').textContent = `Year ${year} · Adult ${inputs.startAge + year} · Child ${inputs.childAge + year}`;
   element('results').innerHTML = wrappers.filter(w => visible.has(w.id)).map(w => {
     const p = series[w.id][year];
@@ -110,7 +125,18 @@ function render(animate = false, rescale = false, transition = false): void {
     years: inputs.endAge - inputs.startAge, startAge: inputs.startAge, year,
     visible: selected, eligible: available, value: graphValue, animate, rescale, transition, stableScale: shared(),
   });
-  element('chart-note').textContent = `${real.checked ? 'Today’s pounds.' : 'Nominal pounds.'} ${net.checked ? 'Estimated full withdrawal; locked accounts are omitted until accessible.' : 'Account balances before final withdrawal tax or charges.'} Select a year below to inspect. ${shared() ? 'Shared contributions and balances recalculate when selection changes. The axis stays fixed unless more space is needed; replay resets the scale. Total net sums only accessible amounts (including the child’s). ' : 'The vertical axis adjusts to selected wrappers; financial values are unchanged. '}Identical forecasts may overlap.`;
+  element('chart-note').textContent = `${real.checked ? 'Today’s pounds.' : 'Nominal pounds.'} ${net.checked ? 'Estimated full withdrawal; locked accounts are omitted until accessible.' : 'Account balances before final withdrawal tax or charges.'} Click the chart or use the slider to inspect a year. ${shared() ? 'Shared contributions and balances recalculate when selection changes. The axis stays fixed unless more space is needed; replay resets the scale. Total net sums only accessible amounts (including the child’s). ' : 'The vertical axis adjusts to selected wrappers; financial values are unchanged. '}Identical forecasts may overlap.`;
+}
+function renderExample(year: number): void {
+  const rate = monthlyRate(inputs.annualReturn, inputs.fee);
+  const months = year * 12;
+  const { initial, monthly } = inputs;
+  const result = futureValue(initial, monthly, rate, months);
+  const r = Number(rate.toPrecision(9));
+  element('worked-equation').textContent = rate === 0
+    ? `FV = ${initial} + ${monthly} × ${months} ≈ ${pennies.format(result)}`
+    : `FV = ${initial}(1 + (${r}))^${months} + ${monthly}[(1 + (${r}))^${months} − 1]/(${r}) ≈ ${pennies.format(result)}`;
+  element('worked-year').textContent = `After ${year} years (${months} months), with r ≈ ${r} per month.`;
 }
 function renderEquations(): void {
   const rate = monthlyRate(inputs.annualReturn, inputs.fee);
@@ -164,12 +190,14 @@ function update(): void {
   const error = element('error');
   error.hidden = next !== null;
   if (!next) { error.textContent = 'Enter valid assumptions and an end age greater than the start age. Showing the last valid forecast.'; return; }
+  const previousYear = Number(slider.value);
+  const atEnd = previousYear === Number(slider.max);
   inputs = next;
   const years = inputs.endAge - inputs.startAge;
   calculate();
   refreshAllocation();
   slider.max = String(years);
-  slider.value = String(years);
+  slider.value = String(atEnd ? years : Math.min(previousYear, years));
   element('duration').textContent = `${years} years · ${years * 12} months`;
   renderEquations();
   render(true);
@@ -186,6 +214,11 @@ mode.addEventListener('change', () => {
   calculate(); refreshAllocation(); renderEquations(); render(false, true, true);
 });
 showTotal.addEventListener('change', () => render(false, true));
+element('toggle-wrappers').addEventListener('click', () => {
+  if (visible.size) visible.clear();
+  else for (const wrapper of wrappers) visible.add(wrapper.id);
+  allocationChanged();
+});
 element('legend').addEventListener('change', event => {
   const input = event.target as HTMLInputElement;
   if (input.dataset.amount) {
@@ -225,8 +258,17 @@ for (const tab of tabs) {
 }
 form.addEventListener('submit', event => event.preventDefault());
 form.addEventListener('input', update);
-form.addEventListener('reset', () => requestAnimationFrame(update));
+form.addEventListener('reset', () => requestAnimationFrame(() => {
+  slider.value = slider.max;
+  update();
+}));
 slider.addEventListener('input', () => render());
+chart.addEventListener('click', event => {
+  const year = chartYearAt(chart, event, inputs.endAge - inputs.startAge);
+  if (year === null) return;
+  slider.value = String(year);
+  render();
+});
 real.addEventListener('change', () => render(true));
 net.addEventListener('change', () => render(true));
 element('replay').addEventListener('click', () => render(true));

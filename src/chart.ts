@@ -11,6 +11,17 @@ const money = new Intl.NumberFormat('en-GB', {
   style: 'currency', currency: 'GBP', notation: 'compact', maximumFractionDigits: 1,
 });
 
+// Chart coordinates are shared by rendering and click-to-inspect.
+const left = 70, right = 736, top = 18, bottom = 290;
+
+export function chartYearAt(svg: SVGSVGElement, event: MouseEvent, years: number): number | null {
+  const matrix = svg.getScreenCTM();
+  if (!matrix) return null;
+  const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+  if (point.x < left || point.x > right || point.y < top || point.y > bottom) return null;
+  return Math.round((point.x - left) / (right - left) * years);
+}
+
 type Values = Record<SeriesId, (number | null)[]>;
 type AnimationState = { max: number; frame: number; revealStart?: number; values: Values };
 const animations = new WeakMap<SVGSVGElement, AnimationState>();
@@ -51,7 +62,6 @@ export function drawChart(svg: SVGSVGElement, series: Series, options: ChartOpti
 
 function paint(svg: SVGSVGElement, series: Series, options: ChartOptions, max: number, reveal: number, values: Values): void {
   const { years, startAge, year, visible } = options;
-  const left = 70, right = 736, top = 18, bottom = 290;
   const available = curves.filter(w => options.eligible.has(w.id) && visible.has(w.id));
   const magnitude = 10 ** Math.floor(Math.log10(max / 4));
   const step = ([1, 2, 2.5, 5, 10].find(n => n * magnitude >= max / 4) ?? 10) * magnitude;

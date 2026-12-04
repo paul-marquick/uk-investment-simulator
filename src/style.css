@@ -62,3 +62,13 @@ a { color: #1d4ed8; }
 .legend .allocation-item input[type=number] { width: 100%; max-width: 115px; padding: 4px 6px; }
 .legend .allocation-value { font-size: .8rem; color: #596575; }
 .total-row { font-weight: 600; background: #f4f6f8; }
+
+#chart { cursor: crosshair; }
+.budget-summary { font-size: .88rem; font-variant-numeric: tabular-nums; }
+.worked-example { border-top: 1px solid #dce1e7; padding-top: 12px; }
+.worked-example p { margin: 10px 0; }
+.worked-example code { display: block; overflow-wrap: anywhere; font-size: .88rem; }
+
+.wrapper-controls { display: flex; align-items: flex-start; gap: 10px; margin: 12px 0; }
+.wrapper-controls .legend { margin: 0; flex: 1; min-width: 0; }
+.icon-button { display: grid; place-items: center; padding: 5px; flex: none; }
