@@ -9,6 +9,7 @@ try {
 function applyTheme(): void {
   document.documentElement.dataset.theme = picker.value === 'system'
     ? (system.matches ? 'dark' : 'light') : picker.value;
+  document.documentElement.dataset.bsTheme = document.documentElement.dataset.theme;
 }
 picker.addEventListener('change', () => {
   applyTheme();

@@ -16,9 +16,15 @@ const money = new Intl.NumberFormat('en-GB', {
 });
 
 // Chart coordinates are shared by rendering and click-to-inspect.
-const left = 70, right = 736, top = 18, bottom = 290;
+const compact = matchMedia('(max-width: 575.98px)');
+function chartBounds() {
+  return { left: compact.matches ? 66 : 70, right: compact.matches ? 382 : 736, top: 18, bottom: 290 };
+}
+const redraws = new Map<SVGSVGElement, () => void>();
+compact.addEventListener('change', () => { for (const redraw of redraws.values()) redraw(); });
 
 export function chartYearAt(svg: SVGSVGElement, event: MouseEvent, years: number): number | null {
+  const { left, right, top, bottom } = chartBounds();
   const matrix = svg.getScreenCTM();
   if (!matrix) return null;
   const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
@@ -31,6 +37,8 @@ type AnimationState = { max: number; frame: number; revealStart?: number; values
 const animations = new WeakMap<SVGSVGElement, AnimationState>();
 
 export function drawChart(svg: SVGSVGElement, series: Record<string, Point[]>, options: ChartOptions): void {
+  svg.setAttribute('viewBox', compact.matches ? '0 0 400 330' : '0 0 760 330');
+  redraws.set(svg, () => drawChart(svg, series, { ...options, animate: false, transition: false, rescale: false }));
   const previous = animations.get(svg);
   if (previous) cancelAnimationFrame(previous.frame);
   const activeCurves = options.curves ?? curves;
@@ -66,6 +74,7 @@ export function drawChart(svg: SVGSVGElement, series: Record<string, Point[]>, o
 }
 
 function paint(svg: SVGSVGElement, series: Record<string, Point[]>, options: ChartOptions, max: number, reveal: number, values: Values): void {
+  const { left, right, top, bottom } = chartBounds();
   const { years, startAge, year, visible } = options;
   const available = (options.curves ?? curves).filter(w => options.eligible.has(w.id) && visible.has(w.id));
   const magnitude = 10 ** Math.floor(Math.log10(max / 4));
@@ -78,12 +87,12 @@ function paint(svg: SVGSVGElement, series: Record<string, Point[]>, options: Cha
     html += `<line class="gridline" x1="${left}" x2="${right}" y1="${position}" y2="${position}"/>`;
     html += `<text x="${left - 8}" y="${position + 4}" text-anchor="end">${money.format(i * step)}</text>`;
   }
-  const ticks = Math.min(6, years);
+  const ticks = Math.min(compact.matches ? 4 : 6, years);
   for (let i = 0; i <= ticks; i++) {
     const t = Math.round(i * years / ticks);
     html += `<text x="${x(t)}" y="312" text-anchor="middle">${startAge + t}</text>`;
   }
-  html += `<text x="403" y="327" text-anchor="middle">${options.axisLabel ?? 'Adult age (JISA uses child age separately)'}</text>`;
+  html += `<text x="${(left + right) / 2}" y="327" text-anchor="middle">${options.axisLabel ?? (compact.matches ? 'Adult age' : 'Adult age (JISA uses child age separately)')}</text>`;
   html += `<line x1="${x(year)}" x2="${x(year)}" y1="${top}" y2="${bottom}" stroke="var(--chart-guide)" stroke-dasharray="4 4"/>`;
   html += `<defs><clipPath id="${svg.id}-reveal"><rect x="${left - 3}" y="${top - 4}" width="${(right - left + 6) * reveal}" height="${bottom - top + 8}"/></clipPath></defs><g clip-path="url(#${svg.id}-reveal)">`;
   for (const w of available) {

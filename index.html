@@ -5,57 +5,58 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Compare the growth of UK investment wrappers.">
   <title>UK Investment Simulator</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
   <link rel="stylesheet" href="./src/style.css">
 </head>
 <body>
-  <main>
+  <main class="container py-3 py-md-4">
     <header>
       <div class="header-title">
         <h1>UK Investment Simulator</h1>
-        <label class="theme-picker">Theme <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+        <label class="theme-picker">Theme <select class="form-select" id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
       </div>
       <p>Explore how contributions, compounding and UK tax wrappers interact. An educational model, not financial advice.</p>
     </header>
-    <nav class="tabs" role="tablist" aria-label="Page sections">
-      <button id="learn-tab" type="button" role="tab" aria-selected="true" aria-controls="learn-panel">Learn</button>
-      <button id="simulator-tab" type="button" role="tab" aria-selected="false" aria-controls="simulator-panel" tabindex="-1">Accumulation</button>
-      <button id="drawdown-tab" type="button" role="tab" aria-selected="false" aria-controls="drawdown-panel" tabindex="-1">Drawdown</button>
-      <button id="mathematics-tab" type="button" role="tab" aria-selected="false" aria-controls="mathematics-panel" tabindex="-1">Mathematics</button>
-      <button id="information-tab" type="button" role="tab" aria-selected="false" aria-controls="information-panel" tabindex="-1">Investment Wrappers</button>
+    <nav class="tabs nav nav-pills gap-2" role="tablist" aria-label="Page sections">
+      <button class="nav-link" id="learn-tab" type="button" role="tab" aria-selected="true" aria-controls="learn-panel">Learn</button>
+      <button class="nav-link" id="simulator-tab" type="button" role="tab" aria-selected="false" aria-controls="simulator-panel" tabindex="-1">Accumulation</button>
+      <button class="nav-link" id="drawdown-tab" type="button" role="tab" aria-selected="false" aria-controls="drawdown-panel" tabindex="-1">Drawdown</button>
+      <button class="nav-link" id="mathematics-tab" type="button" role="tab" aria-selected="false" aria-controls="mathematics-panel" tabindex="-1">Mathematics</button>
+      <button class="nav-link" id="information-tab" type="button" role="tab" aria-selected="false" aria-controls="information-panel" tabindex="-1">Investment Wrappers</button>
     </nav>
     <div id="learn-panel" role="tabpanel" aria-labelledby="learn-tab">
       <section class="learn-intro">
         <h2>From simple numbers to investment mathematics</h2>
         <p>Start with patterns of ones, then discover how savings, interest and withdrawals work. No prior financial knowledge is needed. Explore at your own pace; the examples are separate from your simulator settings.</p>
-        <label class="lesson-picker">Choose a lesson <select id="lesson-picker"></select></label>
+        <label class="lesson-picker">Choose a lesson <select class="form-select" id="lesson-picker"></select></label>
         <div class="lesson-progress"><span id="lesson-counter"></span><progress id="lesson-progress" aria-label="Current lesson position" max="14" value="1"></progress></div>
         <div id="lesson-content"></div>
-        <div class="lesson-navigation"><button type="button" id="lesson-previous">← Previous lesson</button><button type="button" id="lesson-next">Next lesson →</button></div>
+        <div class="lesson-navigation d-flex gap-2"><button type="button" id="lesson-previous">← Previous lesson</button><button type="button" id="lesson-next">Next lesson →</button></div>
       </section>
     </div>
     <div id="simulator-panel" role="tabpanel" aria-labelledby="simulator-tab" hidden>
       <form id="inputs">
         <h2>Assumptions</h2>
-        <div class="fields">
-          <label>Start age <input name="startAge" type="number" min="18" max="99" step="1" value="18" required></label>
-          <label>End age <input name="endAge" type="number" min="19" max="100" step="1" value="65" required></label>
-          <label>Opening balance (£) <input name="initial" type="number" min="0" max="10000000" step="any" value="0" required></label>
-          <label>Monthly investment (£) <input name="monthly" type="number" min="0" max="100000" step="any" value="80" required></label>
-          <label>Annual investment return (%) <input name="annualReturn" type="number" min="-50" max="30" step="any" value="7" required></label>
-          <label>Annual fees (%) <input name="fee" type="number" min="0" max="10" step="any" value="0.25" required></label>
-          <label>Inflation (%) <input name="inflation" type="number" min="-5" max="20" step="any" value="2" required></label>
-          <label>Child's start age (JISA) <input name="childAge" type="number" min="0" max="17" step="1" value="0" required></label>
+        <div class="fields row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+          <label>Start age <input class="form-control" name="startAge" type="number" min="18" max="99" step="1" value="18" required></label>
+          <label>End age <input class="form-control" name="endAge" type="number" min="19" max="100" step="1" value="65" required></label>
+          <label>Opening balance (£) <input class="form-control" name="initial" type="number" min="0" max="10000000" step="any" value="0" required></label>
+          <label>Monthly investment (£) <input class="form-control" name="monthly" type="number" min="0" max="100000" step="any" value="80" required></label>
+          <label>Annual investment return (%) <input class="form-control" name="annualReturn" type="number" min="-50" max="30" step="any" value="7" required></label>
+          <label>Annual fees (%) <input class="form-control" name="fee" type="number" min="0" max="10" step="any" value="0.25" required></label>
+          <label>Inflation (%) <input class="form-control" name="inflation" type="number" min="-5" max="20" step="any" value="2" required></label>
+          <label>Child's start age (JISA) <input class="form-control" name="childAge" type="number" min="0" max="17" step="1" value="0" required></label>
         </div>
         <details>
           <summary>Additional assumptions</summary>
-          <div class="fields">
-            <label>Annual contribution increase (%) <input name="increase" type="number" min="-20" max="20" step="any" value="0" required></label>
-            <label>Cash ISA interest (%) <input name="cashReturn" type="number" min="-5" max="20" step="any" value="3.5" required></label>
-            <label>Relevant annual earnings (£) <input name="earnings" type="number" min="0" max="10000000" step="any" value="30000" required></label>
-            <label>Dividend yield (included in return, %) <input name="dividendYield" type="number" min="0" max="20" step="any" value="2" required></label>
-            <label>Dividend tax rate (%) <select name="dividendTax"><option value="0">0</option><option value="10.75" selected>10.75</option><option value="35.75">35.75</option><option value="39.35">39.35</option></select></label>
-            <label>Capital gains tax rate (%) <select name="capitalGainsTax"><option value="0">0</option><option value="18" selected>18</option><option value="24">24</option></select></label>
-            <label>Pension withdrawal tax (%) <input name="pensionTax" type="number" min="0" max="60" step="any" value="20" required></label>
+          <div class="fields row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+            <label>Annual contribution increase (%) <input class="form-control" name="increase" type="number" min="-20" max="20" step="any" value="0" required></label>
+            <label>Cash ISA interest (%) <input class="form-control" name="cashReturn" type="number" min="-5" max="20" step="any" value="3.5" required></label>
+            <label>Relevant annual earnings (£) <input class="form-control" name="earnings" type="number" min="0" max="10000000" step="any" value="30000" required></label>
+            <label>Dividend yield (included in return, %) <input class="form-control" name="dividendYield" type="number" min="0" max="20" step="any" value="2" required></label>
+            <label>Dividend tax rate (%) <select class="form-select" name="dividendTax"><option value="0">0</option><option value="10.75" selected>10.75</option><option value="35.75">35.75</option><option value="39.35">39.35</option></select></label>
+            <label>Capital gains tax rate (%) <select class="form-select" name="capitalGainsTax"><option value="0">0</option><option value="18" selected>18</option><option value="24">24</option></select></label>
+            <label>Pension withdrawal tax (%) <input class="form-control" name="pensionTax" type="number" min="0" max="60" step="any" value="20" required></label>
           </div>
         </details>
         <div class="toolbar"><button type="reset">Reset assumptions</button><span id="duration"></span></div>
@@ -64,19 +65,19 @@
       <section aria-labelledby="growth-heading">
         <h2 id="growth-heading">Projected growth</h2>
         <div class="toolbar">
-          <label><input type="checkbox" id="real"> Today's money</label>
-          <label><input type="checkbox" id="net"> After tax / charges</label>
+          <label><input class="form-check-input" type="checkbox" id="real"> Today's money</label>
+          <label><input class="form-check-input" type="checkbox" id="net"> After tax / charges</label>
           <button type="button" id="replay">Replay animation</button>
         </div>
         <div class="toolbar allocation-toolbar">
-          <label>Allocation <select id="allocation-mode">
+          <label>Allocation <select class="form-select" id="allocation-mode">
             <option value="independent">Independent comparison</option>
             <option value="equal">Shared · equal</option>
             <option value="weighted">Shared · weighted</option>
             <option value="priority">Shared · priority</option>
             <option value="custom">Shared · custom amounts</option>
           </select></label>
-          <label id="total-control" hidden><input type="checkbox" id="show-total" checked> Total portfolio</label>
+          <label id="total-control" hidden><input class="form-check-input" type="checkbox" id="show-total" checked> Total portfolio</label>
         </div>
         <div class="wrapper-controls">
           <button type="button" id="toggle-wrappers" class="icon-button" aria-label="Deselect all wrappers" title="Deselect all wrappers">
@@ -91,8 +92,8 @@
         <p id="budget-summary" class="budget-summary" hidden></p>
         <svg id="chart" viewBox="0 0 760 330" role="img" aria-label="Investment growth chart"></svg>
         <p class="muted" id="chart-note">Click the chart or use the slider to inspect the forecast.</p>
-        <label class="year-control">Inspect forecast: <strong id="year-label"></strong><input id="year" type="range" min="0" max="47" value="47" step="1"></label>
-        <div class="table-wrap"><table>
+        <label class="year-control">Inspect forecast: <strong id="year-label"></strong><input class="form-range" id="year" type="range" min="0" max="47" value="47" step="1"></label>
+        <div class="table-wrap table-responsive"><table class="table align-middle">
           <thead><tr><th>Wrapper</th><th>Paid in</th><th>Bonus / relief</th><th>Balance</th><th>Accessible net*</th><th id="unused-heading">Unused budget</th></tr></thead>
           <tbody id="results"></tbody>
         </table></div>
@@ -103,24 +104,24 @@
       <form id="drawdown-inputs">
         <h2>Withdrawal assumptions</h2>
         <p class="muted">Explore gross withdrawals and estimated net receipts. Growth is monthly; withdrawals occur once at the end of each simulated year. No new contributions.</p>
-        <div class="fields">
-          <label>Starting portfolio <select name="source"><option value="forecast">From accumulation</option><option value="manual">Manual opening balances</option></select></label>
-          <label id="draw-scenario-label">Independent scenario <select name="scenario"></select></label>
-          <label>Start age <input name="startAge" type="number" min="18" max="119" value="65" required></label>
-          <label>End age <input name="endAge" type="number" min="19" max="120" value="95" required></label>
-          <label>Annual investment return (%) <input name="annualReturn" type="number" min="-50" max="30" step="any" value="5" required></label>
-          <label>Withdrawal strategy <select name="strategy"><option value="fixed">Fixed amount</option><option value="percentage">Fixed percentage</option><option value="inflation">Inflation adjusted</option><option value="interest">Interest only</option><option value="duration" selected>Fixed duration</option><option value="lump">Lump sum</option><option value="dynamic">Dynamic (balance cap)</option></select></label>
-          <label data-draw-field="monthly" hidden>Monthly equivalent (£) <input name="monthly" type="number" min="0" max="10000000" step="any" value="1000" required></label>
-          <label data-draw-field="percentage" hidden>Annual percentage (%) <input name="percentage" type="number" min="0" max="100" step="any" value="4" required></label>
-          <label data-draw-field="lump" hidden>Lump sum (£) <input name="lump" type="number" min="0" max="100000000" step="any" value="10000" required></label>
-          <label data-draw-field="lumpAge" hidden>Age at withdrawal (year end) <input name="lumpAge" type="number" min="19" max="120" value="70" required></label>
+        <div class="fields row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+          <label>Starting portfolio <select class="form-select" name="source"><option value="forecast">From accumulation</option><option value="manual">Manual opening balances</option></select></label>
+          <label id="draw-scenario-label">Independent scenario <select class="form-select" name="scenario"></select></label>
+          <label>Start age <input class="form-control" name="startAge" type="number" min="18" max="119" value="65" required></label>
+          <label>End age <input class="form-control" name="endAge" type="number" min="19" max="120" value="95" required></label>
+          <label>Annual investment return (%) <input class="form-control" name="annualReturn" type="number" min="-50" max="30" step="any" value="5" required></label>
+          <label>Withdrawal strategy <select class="form-select" name="strategy"><option value="fixed">Fixed amount</option><option value="percentage">Fixed percentage</option><option value="inflation">Inflation adjusted</option><option value="interest">Interest only</option><option value="duration" selected>Fixed duration</option><option value="lump">Lump sum</option><option value="dynamic">Dynamic (balance cap)</option></select></label>
+          <label data-draw-field="monthly" hidden>Monthly equivalent (£) <input class="form-control" name="monthly" type="number" min="0" max="10000000" step="any" value="1000" required></label>
+          <label data-draw-field="percentage" hidden>Annual percentage (%) <input class="form-control" name="percentage" type="number" min="0" max="100" step="any" value="4" required></label>
+          <label data-draw-field="lump" hidden>Lump sum (£) <input class="form-control" name="lump" type="number" min="0" max="100000000" step="any" value="10000" required></label>
+          <label data-draw-field="lumpAge" hidden>Age at withdrawal (year end) <input class="form-control" name="lumpAge" type="number" min="19" max="120" value="70" required></label>
         </div>
         <p class="muted" id="draw-source-note"></p>
-        <details id="manual-opening" hidden><summary>Manual opening balances</summary><div class="fields" id="manual-balances"></div><div class="fields"><label>GIA acquisition cost (£) <input name="giaBasis" type="number" min="0" max="100000000" step="any" value="0"></label><label>Child age (JISA) <input name="childAge" type="number" min="0" max="120" value="18"></label></div></details>
+        <details id="manual-opening" hidden><summary>Manual opening balances</summary><div class="fields row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3" id="manual-balances"></div><div class="fields row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3"><label>GIA acquisition cost (£) <input class="form-control" name="giaBasis" type="number" min="0" max="100000000" step="any" value="0"></label><label>Child age (JISA) <input class="form-control" name="childAge" type="number" min="0" max="120" value="18"></label></div></details>
         <details><summary>Withdrawal allocation and tax assumptions</summary>
-          <div class="fields"><label>Withdrawal allocation <select name="allocation"><option value="equal">Equal</option><option value="weighted">Weighted</option><option value="priority">Priority</option><option value="custom">Custom monthly targets</option></select></label>
-          <label>Remaining pension tax-free allowance (£) <input name="pensionAllowance" type="number" min="0" max="268275" step="any" value="268275" required></label>
-          <label><span><input name="allowChild" type="checkbox"> Include child-owned JISA / ISA withdrawals</span></label></div>
+          <div class="fields row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3"><label>Withdrawal allocation <select class="form-select" name="allocation"><option value="equal">Equal</option><option value="weighted">Weighted</option><option value="priority">Priority</option><option value="custom">Custom monthly targets</option></select></label>
+          <label>Remaining pension tax-free allowance (£) <input class="form-control" name="pensionAllowance" type="number" min="0" max="268275" step="any" value="268275" required></label>
+          <label><span><input class="form-check-input" name="allowChild" type="checkbox"> Include child-owned JISA / ISA withdrawals</span></label></div>
           <div class="legend" id="draw-accounts"></div>
           <p class="muted">Fees, inflation, cash interest and tax rates come from Accumulation assumptions. Priority 1 is first; equal/weighted redistribute blocked withdrawals. Custom targets are monthly equivalents; unused requests remain unmet. JISA is excluded from adult receipts unless explicitly included.</p>
         </details>
@@ -130,18 +131,18 @@
         <h2>Projected drawdown</h2>
         <div class="toolbar"><button id="draw-replay" type="button">Replay animation</button></div>
         <div class="toolbar chart-layers">
-          <label><input id="draw-per-account" type="checkbox" checked> Account balances</label>
-          <label><input id="draw-total" type="checkbox" checked> Total capital</label>
-          <label><input id="draw-income" type="checkbox"> Annual gross / net income</label>
-          <label><input id="draw-baseline" type="checkbox"> Without withdrawals</label>
-          <label><input id="draw-cumulative" type="checkbox"> Cumulative net / shortfall</label>
+          <label><input class="form-check-input" id="draw-per-account" type="checkbox" checked> Account balances</label>
+          <label><input class="form-check-input" id="draw-total" type="checkbox" checked> Total capital</label>
+          <label><input class="form-check-input" id="draw-income" type="checkbox"> Annual gross / net income</label>
+          <label><input class="form-check-input" id="draw-baseline" type="checkbox"> Without withdrawals</label>
+          <label><input class="form-check-input" id="draw-cumulative" type="checkbox"> Cumulative net / shortfall</label>
         </div>
         <div id="draw-legend" class="toolbar chart-legend" aria-label="Visible chart series"></div>
         <svg id="draw-chart" viewBox="0 0 760 330" role="img" aria-label="Drawdown account balances and optional income or comparison curves"></svg>
         <p class="muted">Solid lines show balances; dashed and dotted lines show comparison or withdrawal amounts. All layers share the same pound scale; annual income is a flow, not an account balance.</p>
-        <label class="year-control">Inspect forecast: <strong id="draw-year-label"></strong><input id="draw-year" type="range" min="0" max="30" value="30" step="1"></label>
+        <label class="year-control">Inspect forecast: <strong id="draw-year-label"></strong><input class="form-range" id="draw-year" type="range" min="0" max="30" value="30" step="1"></label>
         <p id="draw-summary" class="budget-summary"></p>
-        <div class="table-wrap"><table><thead><tr><th>Wrapper</th><th>Remaining</th><th>Gross this year</th><th>Net this year</th><th>Depleted at age*</th></tr></thead><tbody id="draw-results"></tbody></table></div>
+        <div class="table-wrap table-responsive"><table class="table align-middle"><thead><tr><th>Wrapper</th><th>Remaining</th><th>Gross this year</th><th>Net this year</th><th>Depleted at age*</th></tr></thead><tbody id="draw-results"></tbody></table></div>
         <p class="muted">* First projected year-end with less than one penny remaining, if reached. JISA uses the child’s age. <br>Tax is illustrative: flat pension tax on taxable receipts, phased 25% tax-free payments capped by remaining allowance, pro-rata GIA cost basis and one annual CGT exemption, LISA charge before age 60. No actual tax-band calculation, annuity pricing or first-home exception. Child-owned capital is omitted from adult drawdown by default; enable it only to explore a combined household scenario.</p>
       </section>
     </div>
@@ -154,7 +155,7 @@
       <section aria-labelledby="wrappers-heading">
         <h2 id="wrappers-heading">Investment wrappers</h2>
         <p>UK tax year 2026/27 (6 April 2026 – 5 April 2027). An investment wrapper is an account with particular tax and access rules, rather than an investment itself.</p>
-        <div class="table-wrap reference-table"><table>
+        <div class="table-wrap table-responsive reference-table"><table class="table align-middle">
           <thead><tr><th scope="col">Wrapper</th><th scope="col">Annual allowance (2026/27)</th><th scope="col">Tax treatment / benefit</th><th scope="col">Access</th></tr></thead>
           <tbody>
             <tr><td><strong>GIA</strong><br>General Investment Account</td><td>No statutory contribution cap</td><td>Dividends and realised gains may be taxable.</td><td>Normally accessible at any time, subject to provider terms.</td></tr>
@@ -195,7 +196,7 @@
       </section>
     </div>
     <footer>
-      UK Investment Simulator · v0.6.1 ·
+      UK Investment Simulator · v0.6.2 ·
       <a href="https://github.com/paul-marquick/uk-investment-simulator" target="_blank" rel="noopener noreferrer">GitHub</a>
     </footer>
   </main>

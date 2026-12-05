@@ -1,6 +1,6 @@
 # UK Investment Simulator
 
-A small static TypeScript learning tool for exploring UK investment wrappers, compounding and allocation strategies. No backend, CSS framework, UI library or chart library. No runtime dependencies.
+A small static TypeScript learning tool for exploring UK investment wrappers, compounding and allocation strategies. No backend, JavaScript UI library or chart library. Bootstrap 5.3.9 CSS is loaded from jsDelivr with a pinned integrity hash; the app's TypeScript remains dependency-free.
 
 **Live website:** https://paul-marquick.github.io/uk-investment-simulator/
 
@@ -83,3 +83,7 @@ Learn is the default tab. Fourteen short lessons progress from constant sequence
 ## GitHub Pages deployment (v0.6.1)
 
 In repository Settings → Pages, choose GitHub Actions as the source. Push to `master` to run the deployment workflow, which installs locked dependencies, runs tests, builds `dist/` and publishes it. Manual runs are available from the Actions tab.
+
+## Mobile layout (v0.6.2)
+
+Bootstrap 5.3 provides the responsive form grid and base component styles. The existing theme picker sets both the application and Bootstrap colour mode. Charts use compact SVG coordinates on phones; tables scroll within their own containers. No Bootstrap JavaScript is required. If the CDN is unavailable, the application calculations and custom styles remain available.

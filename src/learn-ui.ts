@@ -9,6 +9,7 @@ export function initLearn(sourceLink: (name: string) => string): void {
   const content = root.querySelector<HTMLElement>('#lesson-content')!;
   const values = lessons.map(lesson => lesson.controls.map(control => control.value));
   let index = 0;
+  const compact = matchMedia('(max-width: 575.98px)');
   const colours = ['var(--accent)', 'var(--series-lisa, #0d9488)', 'var(--series-sipp, #7c3aed)'];
   const link = (url: string, label: string) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
   picker.innerHTML = lessons.map((lesson,i)=>`<option value="${i}">${i+1}. ${lesson.title}</option>`).join('');
@@ -18,15 +19,17 @@ export function initLearn(sourceLink: (name: string) => string): void {
     const format = (value: number) => new Intl.NumberFormat('en-GB', lesson.currency ? {style:'currency',currency:'GBP',maximumFractionDigits:2} : {maximumFractionDigits:2}).format(value);
     const maximum = Math.max(1,...example.curves.flatMap(c=>c.values));
     const count = Math.max(...example.curves.map(c=>c.values.length));
-    const x = (n: number) => 76 + n / Math.max(1,count-1)*644;
+    const right = compact.matches ? 350 : 720;
+    content.querySelector('svg')!.setAttribute('viewBox', compact.matches ? '0 0 370 260' : '0 0 740 260');
+    const x = (n: number) => 76 + n / Math.max(1,count-1)*(right-76);
     const y = (n: number) => 210 - n / maximum*190;
     // Three lessons plot sample input amounts rather than time/term indices.
     const xFactor = index===3 ? 10 : index===10 || index===11 ? 20 : 1;
     const ticks = Array.from(new Set(Array.from({length:6},(_,i)=>Math.round(i*(count-1)/5))));
-    const grid = Array.from({length:5},(_,i)=>{const v=maximum*i/4;return `<line x1="76" x2="720" y1="${y(v)}" y2="${y(v)}" class="gridline"/><text x="68" y="${y(v)+4}" text-anchor="end">${format(v)}</text>`;}).join('');
+    const grid = Array.from({length:5},(_,i)=>{const v=maximum*i/4;return `<line x1="76" x2="${right}" y1="${y(v)}" y2="${y(v)}" class="gridline"/><text x="68" y="${y(v)+4}" text-anchor="end">${format(v)}</text>`;}).join('');
     const markers = index===3 ? values[index][1]/10 : index===4 ? values[index][1] : index===10 || index===11 ? values[index][0]/20 : null;
     const marker = markers===null?'':`<line x1="${x(markers)}" x2="${x(markers)}" y1="20" y2="210" stroke="var(--chart-guide)" stroke-dasharray="4 4"/>`;
-    content.querySelector('svg')!.innerHTML = `${grid}${marker}${ticks.map(n=>`<text x="${x(n)}" y="230" text-anchor="middle">${n*xFactor}</text>`).join('')}<text x="398" y="250" text-anchor="middle">${lesson.axis}</text>${example.curves.map((c,j)=>`<polyline points="${c.values.map((v,k)=>`${x(k)},${y(v)}`).join(' ')}" stroke="${colours[j]}" fill="none" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${c.values.length<=12?c.values.map((v,k)=>`<circle cx="${x(k)}" cy="${y(v)}" r="3" fill="${colours[j]}"/>`).join(''):''}`).join('')}`;
+    content.querySelector('svg')!.innerHTML = `${grid}${marker}${ticks.map(n=>`<text x="${x(n)}" y="230" text-anchor="middle">${n*xFactor}</text>`).join('')}<text x="${(76+right)/2}" y="250" text-anchor="middle">${lesson.axis}</text>${example.curves.map((c,j)=>`<polyline points="${c.values.map((v,k)=>`${x(k)},${y(v)}`).join(' ')}" stroke="${colours[j]}" fill="none" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${c.values.length<=12?c.values.map((v,k)=>`<circle cx="${x(k)}" cy="${y(v)}" r="3" fill="${colours[j]}"/>`).join(''):''}`).join('')}`;
     content.querySelector('#lesson-results')!.innerHTML = example.curves.map((c,j)=>{
       const display = c.values.length<=8 ? c.values.map(format).join(', ') : `${c.values.slice(0,5).map(format).join(', ')}, …, ${format(c.values[c.values.length-1])}`;
       return `<div class="lesson-result"><strong><span class="dot" style="background:${colours[j]}"></span>${c.name}</strong><span>${display}</span></div>`;
@@ -69,5 +72,6 @@ export function initLearn(sourceLink: (name: string) => string): void {
   picker.addEventListener('change',()=>{ index=Number(picker.value); showLesson(true); });
   previous.addEventListener('click',()=>{ if(index>0){ index--; showLesson(true); } });
   next.addEventListener('click',()=>{ if(index<lessons.length-1){ index++; showLesson(true); } else openTab('simulator'); });
+  compact.addEventListener('change', renderExample);
   showLesson();
 }

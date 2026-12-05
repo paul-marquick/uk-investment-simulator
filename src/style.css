@@ -28,7 +28,7 @@ h2 { font-size: 1.15rem; margin: 0 0 12px; }
 p { margin: 0 0 12px; }
 header p, .muted, footer { color: var(--muted); }
 form, section { border-top: 1px solid var(--border); padding-top: 20px; }
-.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 18px; }
+.fields { --bs-gutter-x: 1rem; --bs-gutter-y: .75rem; }
 .fields label { display: grid; gap: 4px; font-size: .88rem; }
 input, select, button { font: inherit; color: inherit; }
 input[type=number], select, button { border: 1px solid var(--control-border); border-radius: 5px; padding: 7px 10px; background: var(--page-bg); min-width: 0; }
@@ -58,7 +58,7 @@ th:first-child, td:first-child { text-align: left; padding-left: 0; }
 .error { color: var(--error); }
 footer { font-size: .85rem; }
 a { color: var(--link); }
-@media (max-width: 480px) { main { padding: 20px 14px; } .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } h1 { font-size: 1.5rem; } }
+@media (max-width: 480px) { main { padding: 20px 14px; } h1 { font-size: 1.5rem; } }
 
 .tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
 .tabs button { border: 0; border-radius: 0; border-bottom: 2px solid transparent; padding: 8px 2px; background: none; }
@@ -193,3 +193,62 @@ button:disabled { cursor: default; opacity: .5; }
 @media(max-width:480px) { .lesson-demo { padding: 10px; } .lesson-result { grid-template-columns: 1fr; gap: 2px; } .lesson-demo svg text { font-size: 16px; } }
 #foundation-equations { margin: 22px 0; }
 #foundation-equations h3 { font-size: 1rem; }
+
+/* Bootstrap provides the responsive grid and basic components; these rules retain
+   the simulator's theme and make its specialised controls comfortable on phones. */
+body { background: var(--page-bg); color: var(--text); }
+main.container { max-width: 1050px; }
+.table { --bs-table-color: var(--text); --bs-table-bg: var(--page-bg); --bs-table-border-color: var(--grid); }
+.table .total-row > * { --bs-table-bg: var(--surface); }
+.table-wrap { max-width: 100%; }
+.fields > label { min-width: 0; align-content: start; }
+.form-control, .form-select { color: var(--text); border-color: var(--control-border); }
+.form-select { padding-right: 2.25rem; background-color: var(--page-bg); }
+.form-check-input { flex: none; margin: 0; }
+input[type=checkbox], input[type=range] { accent-color: var(--accent); }
+.tabs.nav { border-bottom: 1px solid var(--border); padding-bottom: .5rem; }
+.tabs.nav .nav-link { color: var(--muted); border: 1px solid transparent; border-radius: .375rem; padding: .5rem .75rem; }
+.tabs.nav .nav-link[aria-selected="true"] { color: var(--link); background: var(--surface); border-color: var(--border); }
+.tabs.nav .nav-link:hover { background: var(--hover); }
+.header-title h1 { overflow-wrap: anywhere; }
+.toolbar select, .theme-picker select { width: auto; max-width: 100%; }
+.lesson-picker select { max-width: 100%; }
+#lesson-content, [role="tabpanel"], section, form, .lesson-demo { min-width: 0; }
+#lesson-content code, .math-entry code, .equation-links { overflow-wrap: anywhere; }
+#chart .series, #draw-chart .series { vector-effect: non-scaling-stroke; }
+@media (max-width: 575.98px) {
+  :root { font-size: 16px; }
+  main.container { padding-inline: 12px; }
+  header { margin-bottom: 1rem; }
+  .header-title { gap: 6px; align-items: center; }
+  .header-title h1 { font-size: 1.4rem; flex: 1 1 180px; }
+  .theme-picker { margin-left: 0; }
+  .tabs.nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tabs.nav .nav-link { min-height: 44px; text-align: left; white-space: normal; }
+  .tabs.nav .nav-link:last-child { grid-column: 1 / -1; }
+  input[type=number], select, button { min-height: 44px; font-size: 1rem; }
+  .fields label { font-size: .9rem; }
+  .toolbar, .chart-layers { gap: 8px 12px; }
+  .toolbar label, .legend label { min-height: 40px; }
+  .allocation-toolbar > label:first-child { display: grid; width: 100%; }
+  .allocation-toolbar select { width: 100%; }
+  .wrapper-controls { flex-direction: column; }
+  .wrapper-controls .legend { width: 100%; }
+  .legend .allocation-item, .legend[data-mode=custom] .allocation-item, #draw-accounts .allocation-item {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 4px 8px;
+  }
+  .legend .allocation-item > input, #draw-accounts .allocation-item > input { grid-column: 1 / -1; grid-row: 2; }
+  .legend .allocation-item > .allocation-value:last-child, .legend[data-mode=custom] .allocation-value:last-child { grid-column: 2; }
+  .legend[data-mode=custom] .allocation-share { grid-row: 3; }
+  .legend[data-mode=independent] .allocation-item { grid-template-columns: 1fr; }
+  .legend .allocation-item input[type=number] { max-width: none; }
+  input[type=range] { min-height: 36px; }
+  .lesson-navigation > button { flex: 1; }
+  .lesson-result { grid-template-columns: 1fr; gap: 2px; }
+  .lesson-demo svg text { font-size: 12px; }
+  .reference-table table { min-width: 540px; }
+  th, td { padding: .65rem .5rem; }
+  .table-wrap { border: 1px solid var(--border); border-radius: .375rem; }
+  .table-wrap table { margin-bottom: 0; }
+  #chart text, #draw-chart text { font-size: 13px; }
+}
