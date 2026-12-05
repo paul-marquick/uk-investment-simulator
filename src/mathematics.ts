@@ -1,9 +1,9 @@
 // Mathematical titles are descriptive where no conventional formula name exists.
 export const concepts: Record<string, [string, string, string]> = {
-  arithmeticProgression: ['Arithmetic progression', 'Sequences', 'Add the same difference d at every step. A constant sequence has d = 0.'],
-  geometricProgression: ['Geometric progression', 'Sequences · powers', 'Multiply the preceding term by the same ratio q at every step. A nonzero constant sequence has q = 1.'],
+  arithmeticProgression: ['Arithmetic progression', 'Sequences', 'Add the common difference d exactly n − 1 times to the first term a₁. A constant sequence has d = 0.'],
+  geometricProgression: ['Geometric progression', 'Sequences · powers', 'Multiply the first term a₁ by the common ratio q exactly n − 1 times. A nonzero constant sequence has q = 1.'],
   arithmeticSeries: ['Finite arithmetic series', 'Summation', 'Pair the first and last terms: the sum equals the number of terms times their average.'],
-  geometricSeries: ['Finite geometric series', 'Summation', 'Subtract q times the sum from the sum itself, leaving a(1−qⁿ). Divide by 1−q. For q = 1 the sum is na.'],
+  geometricSeries: ['Finite geometric series', 'Summation', 'Subtract q times the sum from the sum itself, leaving a₁(1−qⁿ). Divide by 1−q. For q = 1 the sum is na₁.'],
   percentageOf: ['Percentage of a quantity', 'Proportionality', 'Percent means per hundred; divide the stated percentage by 100 and multiply by the whole.'],
   simpleInterest: ['Simple interest', 'Arithmetic progression', 'The original principal earns Pr each period; no interest is earned on previously earned interest.'],
   independentAllocation: ['Constant allocation', 'Elementary functions', 'Each scenario receives the same budget C. These are separate experiments, not a partition of one pot.'],
@@ -44,10 +44,10 @@ export const concepts: Record<string, [string, string, string]> = {
 };
 
 export const variables: Record<string,string> = {
-  arithmeticProgression:'a = starting term; d = common difference; n = zero-based step.',
-  geometricProgression:'a = starting term; q = common ratio; n = zero-based step.',
-  arithmeticSeries:'a = first term; d = common difference; n = number of terms.',
-  geometricSeries:'a = first term; q = common ratio; n = number of terms.',
+  arithmeticProgression:'a₁ = first term; d = common difference; n = term number (1, 2, 3, …).',
+  geometricProgression:'a₁ = first term; q = common ratio; n = term number (1, 2, 3, …).',
+  arithmeticSeries:'a₁ = first term; d = common difference; n = number of terms.',
+  geometricSeries:'a₁ = first term; q = common ratio; n = number of terms.',
   percentageOf:'V = whole quantity; p = percentage (e.g. 25); part = result.',
   simpleInterest:'P = principal; r = rate per period as a decimal; n = number of periods; B = ending balance.', 
   independentAllocation:'C = monthly budget; Cⱼ = contribution to wrapper j.',

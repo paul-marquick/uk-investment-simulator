@@ -1,10 +1,10 @@
 // Elementary mathematical functions used by the guided lessons.
-// Index n starts at zero, so a is the first term.
+// Term n starts at 1, so a is the first term.
 export function arithmeticProgression(a: number, d: number, n: number): number {
-  return a + n * d;
+  return a + (n - 1) * d;
 }
 export function geometricProgression(a: number, q: number, n: number): number {
-  return a * q ** n;
+  return a * q ** (n - 1);
 }
 export function arithmeticSeries(a: number, d: number, n: number): number {
   return n * (2 * a + (n - 1) * d) / 2;
@@ -16,5 +16,5 @@ export function percentageOf(value: number, percentage: number): number {
   return value * percentage / 100;
 }
 export function simpleInterest(principal: number, rate: number, periods: number): number {
-  return arithmeticProgression(principal, principal * rate, periods);
+  return arithmeticProgression(principal, principal * rate, periods + 1);
 }

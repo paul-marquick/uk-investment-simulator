@@ -103,3 +103,7 @@ The Learn panel aligns with the header. Action buttons have restrained blue outl
 ## Worked example inputs (v0.6.6)
 
 Every mathematical example declares its input values before the calculation, using the symbols in the corresponding equation. Guided lessons and accumulation examples update the assignments with the live controls. The drawdown summary has a small gap above the results table.
+
+## Conventional mathematical notation (v0.6.7)
+
+Arithmetic and geometric progressions use term numbers starting at one: aₙ = a₁ + (n − 1)d and aₙ = a₁ × q^(n − 1). The matching learning functions take the term number, not elapsed steps. Financial time still starts at zero elapsed periods; all financial results are unchanged.

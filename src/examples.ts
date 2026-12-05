@@ -80,10 +80,10 @@ export function drawdownExamples(input: d.DrawdownInputs): Record<string, Exampl
 
 export function foundationExamples(): Record<string, Example & {equation: string}> {
   const entries: [string, string, string, string, string][] = [
-    ['arithmeticProgression', 'aₙ = a + nd', `1 + 5 × 1 = ${learning.arithmeticProgression(1,1,5)}`, 'Arithmetic_progression', 'a = 1 (starting term); d = 1 (common difference); n = 5 (zero-based step)'],
-    ['geometricProgression', 'aₙ = aqⁿ', `1 × 2⁵ = ${learning.geometricProgression(1,2,5)}`, 'Geometric_progression', 'a = 1 (starting term); q = 2 (common ratio); n = 5 (zero-based step)'],
-    ['arithmeticSeries', 'Sₙ = n[2a + (n − 1)d]/2', `1 + 2 + 3 + 4 + 5 + 6 = ${learning.arithmeticSeries(1,1,6)}`, 'Arithmetic_progression#Sum', 'a = 1 (first term); d = 1 (common difference); n = 6 (number of terms)'],
-    ['geometricSeries', 'Sₙ = a(1 − qⁿ)/(1 − q); q = 1: Sₙ = na', `1 + 2 + 4 + 8 + 16 + 32 = ${learning.geometricSeries(1,2,6)}`, 'Geometric_series', 'a = 1 (first term); q = 2 (common ratio); n = 6 (number of terms)'],
+    ['arithmeticProgression', 'aₙ = a₁ + (n − 1)d', `a₆ = 1 + (6 − 1) × 1 = ${learning.arithmeticProgression(1,1,6)}`, 'Arithmetic_progression', 'a₁ = 1 (first term); d = 1 (common difference); n = 6 (sixth term)'],
+    ['geometricProgression', 'aₙ = a₁ × q^(n − 1)', `a₆ = 1 × 2^(6 − 1) = ${learning.geometricProgression(1,2,6)}`, 'Geometric_progression', 'a₁ = 1 (first term); q = 2 (common ratio); n = 6 (sixth term)'],
+    ['arithmeticSeries', 'Sₙ = n[2a₁ + (n − 1)d]/2', `1 + 2 + 3 + 4 + 5 + 6 = ${learning.arithmeticSeries(1,1,6)}`, 'Arithmetic_progression#Sum', 'a₁ = 1 (first term); d = 1 (common difference); n = 6 (number of terms)'],
+    ['geometricSeries', 'Sₙ = a₁(1 − qⁿ)/(1 − q); q = 1: Sₙ = na₁', `1 + 2 + 4 + 8 + 16 + 32 = ${learning.geometricSeries(1,2,6)}`, 'Geometric_series', 'a₁ = 1 (first term); q = 2 (common ratio); n = 6 (number of terms)'],
     ['percentageOf', 'Part = Vp/100', `25% of £80 = £${learning.percentageOf(80,25)}`, 'Percentage', 'V = £80 (whole quantity); p = 25 (percentage)'],
     ['simpleInterest', 'B = P(1 + nr)', `£100 × (1 + 10 × 0.10) = £${learning.simpleInterest(100,.1,10)}`, 'Interest#Simple_interest', 'P = £100 (principal); r = 0.10 (10% per period); n = 10 (periods)'],
   ];

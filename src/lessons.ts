@@ -23,36 +23,36 @@ export const lessons: Lesson[] = [
   {
     title:'Numbers and patterns', summary:'Repeat, add or multiply.',
     intuition:'Start with 1. You can repeat it, add another 1, or double it. These three rules create very different patterns. No financial knowledge is needed.',
-    question:'Change the starting number and count the steps. Which pattern grows fastest?',
+    question:'Change the starting number and number of terms. Which pattern grows fastest?',
     controls:[control('Starting number',1,5,1,1),control('Number of terms',3,10,1,6)],
-    equation:'Repeat: aₙ = a    Add 1: aₙ = a + n    Double: aₙ = a × 2ⁿ',
-    variables:'a = starting number; n = number of steps from the start (beginning at 0).',
-    derivation:'Each repeated addition adds one more unit; each doubling multiplies the preceding term by two. A constant sequence is both arithmetic (difference zero) and geometric (ratio one, for a nonzero starting value).',
+    equation:'Repeat: aₙ = a₁    Add 1: aₙ = a₁ + (n − 1)    Double: aₙ = a₁ × 2^(n − 1)',
+    variables:'a₁ = first term; n = term number (first term is 1).',
+    derivation:'The first term is already given. To reach term n, add or multiply n − 1 times. A constant sequence is both arithmetic (difference zero) and geometric (ratio one, for a nonzero starting value).',
     functions:['arithmeticProgression','geometricProgression'],reference:wiki('Sequence','Sequence'),
-    application:'Depositing the same amount without interest adds a fixed number each time; reinvesting returns can create a multiplying pattern.',tab:'simulator',axis:'Step',
-    given: ([a,count]) => `a = ${a} (starting number); n = ${count-1} (steps); difference = 0 or 1; ratio = 2 for doubling`,
-    example:([a,n])=>({curves:[curve('Repeat',sequence(n,k=>arithmeticProgression(a,0,k))),curve('Add 1',sequence(n,k=>arithmeticProgression(a,1,k))),curve('Double',sequence(n,k=>geometricProgression(a,2,k)))],calculation:`After ${n-1} steps: ${a} + ${n-1} = ${a+n-1}; ${a} × 2^${n-1} = ${geometricProgression(a,2,n-1)}.`,takeaway:'Adding the same amount gives steady growth. Multiplying by the same number gives increasingly large changes.'})
+    application:'Depositing the same amount without interest adds a fixed number each time; reinvesting returns can create a multiplying pattern.',tab:'simulator',axis:'Term number',
+    given: ([a,count]) => `a₁ = ${a} (first term); n = ${count} (term number); difference = 0 or 1; ratio = 2 for doubling`,
+    example:([a,n])=>({curves:[curve('Repeat',sequence(n,k=>arithmeticProgression(a,0,k+1))),curve('Add 1',sequence(n,k=>arithmeticProgression(a,1,k+1))),curve('Double',sequence(n,k=>geometricProgression(a,2,k+1)))],calculation:`Term ${n}: repeat = ${a}; add 1: ${a} + (${n} − 1) = ${a+n-1}; double: ${a} × 2^(${n} − 1) = ${geometricProgression(a,2,n)}.`,takeaway:'Adding the same amount gives steady growth. Multiplying by the same number gives increasingly large changes.'})
   },
   {
     title:'Arithmetic and geometric progressions',summary:'Compare a constant difference and a constant ratio.',
     intuition:'An arithmetic progression (AP) adds a fixed difference. A geometric progression (GP) multiplies by a fixed ratio. Set the difference to zero to get 1, 1, 1, …; set the ratio to two to get 1, 2, 4, 8, … .',
     question:'Try a difference of zero and a ratio of one, then increase each.',
     controls:[control('Starting number',1,10,1,1),control('Common difference (d)',0,5,1,1),control('Common ratio (q)',1,2,.05,2)],
-    equation:'AP: aₙ = a + nd    GP: aₙ = aqⁿ',variables:'a = initial term; d = difference; q = ratio; n = step, beginning at 0.',
-    derivation:'After n additions there are n copies of d. After n multiplications there are n factors of q. These are the closed forms of the corresponding step-by-step rules.',
-    functions:['arithmeticProgression','geometricProgression'],reference:wiki('Arithmetic progression','Arithmetic_progression'),application:'Simple interest is arithmetic; compounding and percentage contribution increases are geometric.',tab:'simulator',axis:'Step',
-    given: ([a,d,q]) => `a = ${a} (starting term); d = ${d} (difference); q = ${q} (ratio); n = 5 (step)`,
-    example:([a,d,q])=>({curves:[curve('Arithmetic',sequence(6,n=>arithmeticProgression(a,d,n))),curve('Geometric',sequence(6,n=>geometricProgression(a,q,n)))],calculation:`At step 5: ${a} + 5 × ${d} = ${number(arithmeticProgression(a,d,5))}; ${a} × ${q}^5 = ${number(geometricProgression(a,q,5))}.`,takeaway:'The common difference controls linear growth; the common ratio controls exponential growth.'})
+    equation:'AP: aₙ = a₁ + (n − 1)d    GP: aₙ = a₁ × q^(n − 1)',variables:'a₁ = first term; d = common difference; q = common ratio; n = term number (1, 2, 3, …).',
+    derivation:'To reach term n from the first term, add d exactly n − 1 times or multiply by q exactly n − 1 times. These are the closed forms of the corresponding step-by-step rules.',
+    functions:['arithmeticProgression','geometricProgression'],reference:wiki('Arithmetic progression','Arithmetic_progression'),application:'Simple interest is arithmetic; compounding and percentage contribution increases are geometric.',tab:'simulator',axis:'Term number',
+    given: ([a,d,q]) => `a₁ = ${a} (first term); d = ${d} (difference); q = ${q} (ratio); n = 6 (sixth term)`,
+    example:([a,d,q])=>({curves:[curve('Arithmetic',sequence(6,n=>arithmeticProgression(a,d,n+1))),curve('Geometric',sequence(6,n=>geometricProgression(a,q,n+1)))],calculation:`Term 6: AP = ${a} + (6 − 1) × ${d} = ${number(arithmeticProgression(a,d,6))}; GP = ${a} × ${q}^(6 − 1) = ${number(geometricProgression(a,q,6))}.`,takeaway:'The common difference controls linear growth; the common ratio controls exponential growth.'})
   },
   {
     title:'Sequences and series',summary:'Add the terms of a sequence.',
     intuition:'A sequence lists numbers. A series adds them together. For example, six deposits of £1 give £6; the terms 1, 2, 4, 8, 16, 32 sum to 63.',
     question:'Increase the number of terms and compare the running totals.',controls:[control('Number of terms',1,10,1,6),control('Common difference',0,3,1,1),control('Common ratio',1,2,.05,2)],
-    equation:'AP sum: Sₙ = n[2a + (n − 1)d]/2    GP sum: Sₙ = a(1 − qⁿ)/(1 − q)',variables:'n = number of terms (not the last index); a = first term; d = difference; q = ratio. If q = 1, Sₙ = na.',
-    derivation:'Pair the first and last arithmetic terms to obtain n times their average. For the geometric sum, subtract qS from S: (1 − q)S = a(1 − qⁿ). The symbol Σ means add the indicated terms.',
+    equation:'AP sum: Sₙ = n[2a₁ + (n − 1)d]/2    GP sum: Sₙ = a₁(1 − qⁿ)/(1 − q)',variables:'n = number of terms; a₁ = first term; d = difference; q = ratio. If q = 1, Sₙ = na₁.',
+    derivation:'Pair the first and last arithmetic terms to obtain n times their average. For the geometric sum, subtract qS from S: (1 − q)S = a₁(1 − qⁿ). The symbol Σ means add the indicated terms.',
     functions:['arithmeticSeries','geometricSeries'],reference:wiki('Geometric series','Geometric_series'),application:'Regular end-of-period deposits earn different numbers of periods of interest. Their final values form a geometric series.',tab:'simulator',axis:'Terms included',
-    given: ([n,d,q]) => `a = 1 (first term); d = ${d} (difference); q = ${q} (ratio); n = ${n} (number of terms)`,
-    example:([n,d,q])=>({curves:[curve('Arithmetic sum',sequence(n+1,k=>arithmeticSeries(1,d,k))),curve('Geometric sum',sequence(n+1,k=>geometricSeries(1,q,k)))],calculation:`${sequence(n,k=>geometricProgression(1,q,k)).map(number).join(' + ')} ≈ ${number(geometricSeries(1,q,n))} (display rounded). Arithmetic total = ${number(arithmeticSeries(1,d,n))}.`,takeaway:'A running total adds all terms so far, rather than showing only the current term.'})
+    given: ([n,d,q]) => `a₁ = 1 (first term); d = ${d} (difference); q = ${q} (ratio); n = ${n} (number of terms)`,
+    example:([n,d,q])=>({curves:[curve('Arithmetic sum',sequence(n+1,k=>arithmeticSeries(1,d,k))),curve('Geometric sum',sequence(n+1,k=>geometricSeries(1,q,k)))],calculation:`${sequence(n,k=>geometricProgression(1,q,k+1)).map(number).join(' + ')} ≈ ${number(geometricSeries(1,q,n))} (display rounded). Arithmetic total = ${number(arithmeticSeries(1,d,n))}.`,takeaway:'A running total adds all terms so far, rather than showing only the current term.'})
   },
   {
     title:'Fractions and percentages',summary:'Understand what a percentage actually means.',
@@ -64,9 +64,9 @@ export const lessons: Lesson[] = [
   {
     title:'Powers and exponents',summary:'Learn a shorthand for repeated multiplication.',
     intuition:'2³ means 2 × 2 × 2, not 2 × 3. The exponent tells us how many times to multiply by the base. Any positive base raised to zero equals one.',question:'Try a base of 1.1. Repeated 10% growth is repeated multiplication by 1.1.',
-    controls:[control('Base',1,3,.1,2),control('Exponent',0,8,1,3)],equation:'qⁿ = q × q × … × q (n factors)',variables:'q = positive base; n = non-negative integer exponent.',derivation:'A power is repeated multiplication. The zero-factor product is defined as one so that qⁿ⁺¹ = qⁿ × q also holds when n = 0.',functions:['geometricProgression'],reference:wiki('Exponentiation','Exponentiation'),application:'The factor (1 + r)ⁿ is repeated growth at rate r for n periods.',tab:'simulator',axis:'Exponent',
+    controls:[control('Base',1,3,.1,2),control('Exponent',0,8,1,3)],equation:'qⁿ = q × q × … × q (n factors)',variables:'q = positive base; n = non-negative integer exponent.',derivation:'A power is repeated multiplication. The zero-factor product is one. Powers count multiplications, not term positions. The geometric progression starting at 1 gives qⁿ as its (n + 1)th term.',functions:['geometricProgression'],reference:wiki('Exponentiation','Exponentiation'),application:'The factor (1 + r)ⁿ is repeated growth at rate r for n periods.',tab:'simulator',axis:'Exponent',
     given: ([q,n]) => `q = ${q} (base); n = ${n} (exponent)`,
-    example:([q,n])=>({curves:[curve('Power',sequence(9,k=>geometricProgression(1,q,k)))],calculation:`${q}^${n} = ${n?Array.from({length:n},()=>q).join(' × '):'1'} = ${number(geometricProgression(1,q,n))}.`,takeaway:'The exponent counts multiplication steps, not repeated addition.'})
+    example:([q,n])=>({curves:[curve('Power',sequence(9,k=>geometricProgression(1,q,k+1)))],calculation:`${q}^${n} = ${n?Array.from({length:n},()=>q).join(' × '):'1'} = ${number(geometricProgression(1,q,n+1))}.`,takeaway:'The exponent counts multiplication steps, not repeated addition.'})
   },
   {
     title:'Simple and compound interest',summary:'See arithmetic and geometric growth in pounds.',

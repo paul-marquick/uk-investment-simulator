@@ -8,15 +8,15 @@ import { lessons } from '../.test-build/lessons.js';
 import { futureValue, monthlyRate } from '../.test-build/simulator.js';
 const near = (a,b) => assert.ok(Math.abs(a-b)<1e-8, `${a} ≠ ${b}`);
 test('constant, arithmetic and geometric sequences',()=>{
-  assert.deepEqual(Array.from({length:6},(_,i)=>arithmeticProgression(1,0,i)),[1,1,1,1,1,1]);
-  assert.deepEqual(Array.from({length:6},(_,i)=>arithmeticProgression(1,1,i)),[1,2,3,4,5,6]);
-  assert.deepEqual(Array.from({length:6},(_,i)=>geometricProgression(1,2,i)),[1,2,4,8,16,32]);
+  assert.deepEqual(Array.from({length:6},(_,i)=>arithmeticProgression(1,0,i+1)),[1,1,1,1,1,1]);
+  assert.deepEqual(Array.from({length:6},(_,i)=>arithmeticProgression(1,1,i+1)),[1,2,3,4,5,6]);
+  assert.deepEqual(Array.from({length:6},(_,i)=>geometricProgression(1,2,i+1)),[1,2,4,8,16,32]);
 });
 test('finite sums, including empty and constant series',()=>{
   assert.equal(arithmeticSeries(1,1,6),21); assert.equal(arithmeticSeries(1,0,6),6);
   assert.equal(geometricSeries(1,2,6),63); assert.equal(geometricSeries(1,1,6),6);
   assert.equal(arithmeticSeries(1,1,0),0); assert.equal(geometricSeries(1,2,0),0);
-  near(geometricSeries(2,1.05,10),Array.from({length:10},(_,i)=>geometricProgression(2,1.05,i)).reduce((a,b)=>a+b,0));
+  near(geometricSeries(2,1.05,10),Array.from({length:10},(_,i)=>geometricProgression(2,1.05,i+1)).reduce((a,b)=>a+b,0));
 });
 test('percentage, simple interest and compound interest',()=>{
   const examples=foundationExamples(); assert.equal(Object.keys(examples).length,6);
@@ -39,4 +39,14 @@ test('contributions agree with closed form, and annuity approaches zero',()=>{
     near(e.curves[1].values.at(-1),futureValue(100,10,monthlyRate(r/100),120));
   }
   for(const r of [0,5,10]) near(lessons[13].example([1000,r,30]).curves[0].values.at(-1),0);
+});
+
+test('sequence term numbers start at one',()=>{
+  assert.equal(arithmeticProgression(7,3,1),7);
+  assert.equal(arithmeticProgression(1,1,6),6);
+  assert.equal(geometricProgression(7,2,1),7);
+  assert.equal(geometricProgression(1,2,6),32);
+  assert.equal(simpleInterest(100,.1,0),100);
+  assert.match(lessons[1].given([1,1,2]),/n = 6/);
+  assert.deepEqual(lessons[1].example([1,1,2]).curves[1].values,[1,2,4,8,16,32]);
 });
