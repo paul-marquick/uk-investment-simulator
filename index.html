@@ -14,9 +14,12 @@
       <div class="header-title">
         <h1>UK Investment Simulator</h1>
         <div class="theme-picker" role="group" aria-label="Colour theme">
-          <button type="button" data-theme-choice="system" aria-label="System theme" title="System theme" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></button>
+          <button type="button" class="theme-trigger" id="theme-trigger" aria-label="Colour theme: System" title="Change colour theme" aria-expanded="false" aria-controls="theme-options"><span id="theme-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div id="theme-options" class="theme-options" hidden>
           <button type="button" data-theme-choice="light" aria-label="Light theme" title="Light theme" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg></button>
           <button type="button" data-theme-choice="dark" aria-label="Dark theme" title="Dark theme" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/></svg></button>
+          <button type="button" data-theme-choice="system" aria-label="System theme" title="System theme" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></button>
+          </div>
         </div>
       </div>
       <p>Explore how contributions, compounding and UK tax wrappers interact. An educational model, not financial advice.</p>
@@ -206,7 +209,7 @@
       </section>
     </div>
     <footer>
-      UK Investment Simulator · v0.6.4 ·
+      UK Investment Simulator · v0.6.5 ·
       <a href="https://github.com/paul-marquick/uk-investment-simulator" target="_blank" rel="noopener noreferrer">GitHub</a>
     </footer>
   </main>

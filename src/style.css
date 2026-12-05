@@ -155,22 +155,24 @@ a { color: var(--link); }
   --series-shortfall: #f5b85f;
 }
 .header-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
-.theme-picker {
-  display: inline-flex; align-items: center; gap: 2px; margin-left: auto;
-  padding: 2px; border: 1px solid var(--border); border-radius: 7px;
-  background: var(--surface); flex: none;
-}
+.theme-picker { position: relative; margin-left: auto; flex: none; }
 .theme-picker button {
-  display: grid; place-items: center; width: 30px; height: 30px;
-  min-height: 0; padding: 0; border: 1px solid transparent; border-radius: 5px;
-  background: transparent; color: var(--muted);
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-width: 30px; min-height: 30px; padding: 5px 7px;
+  border: 1px solid var(--control-border); border-radius: 6px;
+  background: var(--surface); color: var(--text);
 }
-.theme-picker button:hover { background: var(--hover); color: var(--text); }
-.theme-picker button[aria-pressed="true"] {
-  color: var(--link); background: var(--page-bg); border-color: var(--control-border);
+#theme-icon { display: flex; }
+.theme-options {
+  position: absolute; right: 0; top: calc(100% + 5px); z-index: 20;
+  display: flex; gap: 3px; padding: 4px; border: 1px solid var(--control-border);
+  background: var(--surface); border-radius: 8px; box-shadow: 0 4px 12px #0002;
 }
+.theme-options button { width: 32px; border-color: transparent; }
+.theme-picker button:hover { background: var(--hover); }
+.theme-options button[aria-pressed="true"] { color: var(--link); background: var(--action-tint); border-color: var(--accent); }
 @media (pointer: coarse) {
-  .theme-picker button { width: 44px; height: 44px; min-height: 44px; }
+  .theme-picker button { min-width: 44px; min-height: 44px; }
 }
 .chart-layers { gap: 8px 16px; }
 .chart-legend { font-size: .85rem; gap: 8px 16px; }
@@ -179,7 +181,6 @@ a { color: var(--link); }
 #draw-chart [data-series="total"] .series { stroke-width: 4; }
 
 /* Guided lessons: one demonstration at a time, using the existing theme. */
-.learn-intro { max-width: 850px; }
 .learn-intro > p { max-width: 74ch; }
 .lesson-picker { display: grid; gap: 4px; margin: 16px 0 8px; max-width: 100%; }
 .lesson-picker select { width: 100%; }
@@ -219,7 +220,7 @@ header { margin-bottom: 20px; }
 .header-title { align-items: center; }
 .tabs.nav { gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 24px; }
 .tabs.nav .nav-link { flex: 1 1 auto; color: var(--muted); border: 1px solid transparent; border-radius: 7px; padding: 10px 12px; text-align: center; line-height: 1.25; }
-.tabs.nav .nav-link[aria-selected="true"] { color: var(--link); background: var(--page-bg); border-color: var(--border); font-weight: 650; }
+.tabs.nav .nav-link[aria-selected="true"] { color: var(--link); background: var(--action-tint); border-color: var(--accent); font-weight: 650; }
 .tabs.nav .nav-link:hover { color: var(--link); background: var(--page-bg); }
 .fields.row { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px 16px; margin: 0; }
 .fields.row > label { width: auto; min-width: 0; padding: 0; margin: 0; grid-template-rows: 1fr auto; align-items: end; }
@@ -275,7 +276,7 @@ details > summary { padding-block: 5px; }
 .reference-table table { min-width: 640px; }
 .equation-links, .math-entry code, #lesson-content code { overflow-wrap: anywhere; }
 .math-entry > summary { padding-block: 10px; }
-.learn-intro { max-width: 900px; margin-inline: auto; }
+.learn-intro { max-width: none; margin-inline: 0; }
 .lesson-demo { border-radius: 10px; padding: clamp(10px,2vw,20px); }
 .lesson-picker { max-width: 560px; }
 .lesson-progress { max-width: 560px; }
@@ -319,3 +320,15 @@ footer { border-top: 1px solid var(--border); padding-top: 16px; }
   .fields.row { grid-template-columns: minmax(0,1fr); }
   .theme-picker { margin-left: auto; }
 }
+
+/* Restrained accents for actions; no change to neutral controls. */
+:root { --action-tint: #eaf1ff; --reset-ink: #a63b48; --reset-border: #c88b92; --reset-tint: #fff0f1; }
+:root[data-theme="dark"] { --action-tint: #233956; --reset-ink: #e9a0a7; --reset-border: #8e5059; --reset-tint: #38242b; }
+#lesson-next, #lesson-application, #replay, #draw-replay {
+  color: var(--link); border-color: var(--accent);
+}
+#lesson-next:not(:disabled):hover, #lesson-application:hover, #replay:hover, #draw-replay:hover {
+  background: var(--action-tint);
+}
+button[type="reset"], #lesson-reset { color: var(--reset-ink); border-color: var(--reset-border); }
+button[type="reset"]:hover, #lesson-reset:hover { background: var(--reset-tint); }

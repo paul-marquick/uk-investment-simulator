@@ -95,3 +95,7 @@ Desktop forecasts place the account controls beside the chart. Narrow layouts st
 ## Theme controls (v0.6.4)
 
 Three icon buttons in the header select system, light or dark. Each has an accessible name, tooltip and pressed state. The existing saved theme preference is retained. Icons are inline SVG, with no additional dependencies.
+
+## Interface refinement (v0.6.5)
+
+The Learn panel aligns with the header. Action buttons have restrained blue outlines, reset buttons use muted red, and the theme selector is a compact icon-only dropdown. Keyboard and outside-click dismissal are supported. No financial changes.
