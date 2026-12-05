@@ -2,6 +2,8 @@
 
 A small static TypeScript learning tool for exploring UK investment wrappers, compounding and allocation strategies. No backend, CSS framework, UI library or chart library. No runtime dependencies.
 
+**Live website:** https://paul-marquick.github.io/uk-investment-simulator/
+
 ## Run locally
 
 Requires Node.js 20.19+ or 22.12+ (Vite 7).
@@ -19,7 +21,7 @@ npm run build
 npm run preview
 ```
 
-Deploy `dist/` to any static host, including GitHub Pages. Vite uses relative asset paths. No server-side code is required.
+Deploy `dist/` to any static host, including GitHub Pages. Vite uses the GitHub Pages repository base path. No server-side code is required.
 
 ## Layout
 
@@ -77,3 +79,7 @@ Drawdown defaults to fixed duration and shows individual remaining account balan
 Learn is the default tab. Fourteen short lessons progress from constant sequences and arithmetic/geometric progressions through sums, percentages, powers, interest, monthly rates, regular contributions, inflation, fees, wrapper rules, allocation, drawdown and annuities. Each lesson has independent slider controls, an SVG chart, a numerical example, expandable notation and derivation, source and reference links, and a connection to the simulator. The lesson selector allows direct navigation; Previous and Next provide a sequential route. Lesson settings remain in memory while navigating, but are independent of the financial forecast.
 
 `src/learning.ts` contains elementary pure functions; `src/lessons.ts` defines lesson content and numerical examples, reusing the existing financial functions; `src/learn-ui.ts` renders one lesson at a time. No runtime dependencies. The technical Mathematics tab remains a separate reference, with six foundational equations added (41 entries overall).
+
+## GitHub Pages deployment (v0.6.1)
+
+In repository Settings → Pages, choose GitHub Actions as the source. Push to `master` to run the deployment workflow, which installs locked dependencies, runs tests, builds `dist/` and publishes it. Manual runs are available from the Actions tab.
