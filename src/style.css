@@ -155,8 +155,23 @@ a { color: var(--link); }
   --series-shortfall: #f5b85f;
 }
 .header-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
-.theme-picker { display: flex; align-items: center; gap: 6px; margin-left: auto; font-size: .85rem; }
-.theme-picker select { background: var(--surface); }
+.theme-picker {
+  display: inline-flex; align-items: center; gap: 2px; margin-left: auto;
+  padding: 2px; border: 1px solid var(--border); border-radius: 7px;
+  background: var(--surface); flex: none;
+}
+.theme-picker button {
+  display: grid; place-items: center; width: 30px; height: 30px;
+  min-height: 0; padding: 0; border: 1px solid transparent; border-radius: 5px;
+  background: transparent; color: var(--muted);
+}
+.theme-picker button:hover { background: var(--hover); color: var(--text); }
+.theme-picker button[aria-pressed="true"] {
+  color: var(--link); background: var(--page-bg); border-color: var(--control-border);
+}
+@media (pointer: coarse) {
+  .theme-picker button { width: 44px; height: 44px; min-height: 44px; }
+}
 .chart-layers { gap: 8px 16px; }
 .chart-legend { font-size: .85rem; gap: 8px 16px; }
 .chart-legend span { display: inline-flex; align-items: center; gap: 5px; }
@@ -202,8 +217,6 @@ h2 { font-weight: 600; font-size: 1.25rem; }
 header p { max-width: 74ch; }
 header { margin-bottom: 20px; }
 .header-title { align-items: center; }
-.theme-picker select { min-width: 6.5rem; }
-.theme-picker { flex: none; }
 .tabs.nav { gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 24px; }
 .tabs.nav .nav-link { flex: 1 1 auto; color: var(--muted); border: 1px solid transparent; border-radius: 7px; padding: 10px 12px; text-align: center; line-height: 1.25; }
 .tabs.nav .nav-link[aria-selected="true"] { color: var(--link); background: var(--page-bg); border-color: var(--border); font-weight: 650; }
@@ -214,7 +227,7 @@ header { margin-bottom: 20px; }
 .form-control, .form-select { color: var(--text); border-color: var(--control-border); }
 .form-control:focus, .form-select:focus { color: var(--text); background-color: var(--page-bg); border-color: var(--accent); box-shadow: none; }
 .form-select { padding-right: 2.25rem; background-color: var(--page-bg); }
-.theme-picker select, .toolbar select { width: auto; max-width: 100%; }
+.toolbar select { width: auto; max-width: 100%; }
 .lesson-picker select { max-width: 100%; }
 input[type=checkbox], input[type=range] { accent-color: var(--accent); }
 input[type=checkbox] { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; }
@@ -304,5 +317,5 @@ footer { border-top: 1px solid var(--border); padding-top: 16px; }
 }
 @media (max-width: 359.98px) {
   .fields.row { grid-template-columns: minmax(0,1fr); }
-  .theme-picker { margin-left: 0; }
+  .theme-picker { margin-left: auto; }
 }

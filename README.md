@@ -91,3 +91,7 @@ Bootstrap 5.3 provides the responsive form grid and base component styles. The e
 ## Responsive refinement (v0.6.3)
 
 Desktop forecasts place the account controls beside the chart. Narrow layouts stack them, use compact two-column input grids (one column on very narrow phones), full-width sliders and scrollable result tables with a sticky account column. The five tabs and theme remain available at every screen size. No financial model changes.
+
+## Theme controls (v0.6.4)
+
+Three icon buttons in the header select system, light or dark. Each has an accessible name, tooltip and pressed state. The existing saved theme preference is retained. Icons are inline SVG, with no additional dependencies.
