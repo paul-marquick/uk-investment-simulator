@@ -26,7 +26,7 @@ export interface Inputs {
 }
 export interface Point {
   year: number; balance: number; net: number | null;
-  paid: number; boost: number; unused: number;
+  paid: number; boost: number; unused: number; basis?: number;
 }
 export const defaults: Inputs = {
   startAge: 18, endAge: 65, childAge: 0, initial: 0, monthly: 80,
@@ -129,7 +129,7 @@ export function forecast(wrapper: Wrapper, input: Inputs, schedule?: readonly nu
     // Long-term comparison uses age 57 throughout (from April 2028).
     else if (wrapper === 'sipp') net = pensionNet(balance, age, input.pensionTax);
     else net = isaNet(balance, wrapper !== 'jisa' || input.childAge + year >= 18);
-    return { year, balance, net, paid, boost, unused };
+    return { year, balance, net, paid, boost, unused, basis };
   }
   const points = [snapshot(0)];
   for (let year = 0; year < years; year++) {

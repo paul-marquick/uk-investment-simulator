@@ -1,13 +1,20 @@
-import { defaults, eligible, forecast, futureValue, monthlyRate, realValue, pensionContribution, lisaContribution, wrappers, type Inputs, type Wrapper, type Point } from './simulator';
-import { drawChart, chartYearAt, type Series, type SeriesId } from './chart';
+import './theme';
+import { initLearn } from './learn-ui';
+import learningSource from './learning.ts?raw';
+import { defaults, eligible, forecast, monthlyRate, realValue, pensionContribution, lisaContribution, wrappers, type Inputs, type Wrapper, type Point } from './simulator';
+import { drawChart, chartYearAt, seriesColor, type Series, type SeriesId } from './chart';
 import { amounts, forecastPortfolio, independentAllocation, type Mode, type Allocation } from './allocation';
+import { workedExamples, drawdownExamples, foundationExamples } from './examples';
+import { concepts, variables } from './mathematics';
+import { syncDrawdown, drawdownExampleInputs } from './drawdown-ui';
+import drawdownSource from './drawdown.ts?raw';
 import simulatorSource from './simulator.ts?raw';
 import allocationSource from './allocation.ts?raw';
 
 const repository = 'https://github.com/paul-marquick/uk-investment-simulator/blob/master/src/';
 // Read the actual source at build time so line anchors follow edits automatically.
 function sourceLink(name: string): string {
-  for (const [file, source] of [['simulator.ts', simulatorSource], ['allocation.ts', allocationSource]]) {
+  for (const [file, source] of [['simulator.ts', simulatorSource], ['allocation.ts', allocationSource], ['drawdown.ts', drawdownSource], ['learning.ts', learningSource]]) {
     const lines = source.split('\n');
     const start = lines.findIndex(line => line.startsWith(`export function ${name}(`));
     if (start < 0) continue;
@@ -34,7 +41,7 @@ let inputs = { ...defaults };
 let series: Series;
 const mode = element<HTMLSelectElement>('allocation-mode');
 const showTotal = element<HTMLInputElement>('show-total');
-const allocation: Allocation = { mode: 'independent', selected: visible, weights: amounts(() => 1), priorities: amounts(id => wrappers.findIndex(w => w.id === id) + 1), custom: amounts(() => defaults.monthly / wrappers.length) };
+const allocation: Allocation = { mode: 'independent', selected: visible, weights: amounts(() => 50), priorities: amounts(id => wrappers.findIndex(w => w.id === id) + 1), custom: amounts(() => defaults.monthly / wrappers.length) };
 let portfolio: ReturnType<typeof forecastPortfolio> | undefined;
 const shared = () => allocation.mode !== 'independent';
 const pennies = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
@@ -48,6 +55,7 @@ function calculate(): void {
     const individual = Object.fromEntries(wrappers.map(w => [w.id, forecast(w.id, { ...inputs, monthly: budgets[w.id] })])) as Omit<Series, 'total'>;
     series = { ...individual, total: [] };
   }
+  syncDrawdown(inputs, series, shared(), visible);
 }
 function refreshAllocation(): void {
   const action = visible.size ? 'Deselect all wrappers' : 'Select all wrappers';
@@ -60,18 +68,31 @@ function refreshAllocation(): void {
   for (const checkbox of document.querySelectorAll<HTMLInputElement>('[data-wrapper]')) {
     checkbox.checked = visible.has(checkbox.dataset.wrapper as Wrapper);
   }
+  element('legend').dataset.mode = allocation.mode;
+  const totalWeight = wrappers.reduce((sum, x) => sum + (visible.has(x.id) ? allocation.weights[x.id] : 0), 0);
   for (const w of wrappers) {
     const control = element<HTMLInputElement>(`amount-${w.id}`);
     const label = element(`amount-label-${w.id}`);
     const value = element(`allocation-${w.id}`);
+    const bar = element<HTMLProgressElement>(`share-${w.id}`);
     control.hidden = !['weighted', 'priority', 'custom'].includes(allocation.mode);
     control.disabled = !visible.has(w.id);
-    if (allocation.mode === 'weighted') { control.value = String(allocation.weights[w.id]); control.max = '100'; control.step = 'any'; label.textContent = 'Weight'; }
-    if (allocation.mode === 'priority') { control.value = String(allocation.priorities[w.id]); control.max = '6'; control.step = '1'; label.textContent = 'Priority (1 first)'; }
-    if (allocation.mode === 'custom') { control.value = String(allocation.custom[w.id]); control.max = '100000'; control.step = 'any'; label.textContent = 'Target £/month'; }
+    control.type = allocation.mode === 'custom' ? 'number' : 'range';
     control.min = allocation.mode === 'priority' ? '1' : '0';
+    if (allocation.mode === 'weighted') { control.max = '100'; control.step = '1'; control.value = String(allocation.weights[w.id]); label.textContent = `Weight ${allocation.weights[w.id]}`; }
+    if (allocation.mode === 'priority') { control.max = '6'; control.step = '1'; control.value = String(allocation.priorities[w.id]); label.textContent = `Rank ${allocation.priorities[w.id]}`; }
+    if (allocation.mode === 'custom') { control.max = '100000'; control.step = 'any'; control.value = String(allocation.custom[w.id]); label.textContent = 'Target £/month'; }
     label.hidden = control.hidden;
-    value.textContent = portfolio ? `${pennies.format(portfolio.firstMonth[w.id])} first month` : '';
+    const share = allocation.mode === 'weighted' ? `${visible.has(w.id) && totalWeight > 0 ? (100 * allocation.weights[w.id] / totalWeight).toFixed(1) : '0.0'}% target · ` : '';
+    const actual = portfolio?.firstMonth[w.id] ?? 0;
+    const fraction = inputs.monthly > 0 ? Math.min(1, actual / inputs.monthly) : 0;
+    const custom = allocation.mode === 'custom';
+    bar.hidden = !custom;
+    bar.value = fraction;
+    bar.setAttribute('aria-label', `${w.name}: ${(fraction * 100).toFixed(1)}% of monthly budget invested`);
+    value.hidden = !shared();
+    value.textContent = portfolio ? `${share}${pennies.format(actual)}/month${custom ? ` · ${(fraction * 100).toFixed(1)}%` : ''}` : '';
+    control.setAttribute('aria-label', `${w.name} ${allocation.mode === 'priority' ? 'priority rank (1 first)' : allocation.mode === 'weighted' ? 'relative weight' : 'monthly target'}`);
   }
   element('total-control').hidden = !shared();
   const summary = element('budget-summary');
@@ -81,7 +102,7 @@ function refreshAllocation(): void {
     summary.textContent = `First month · Budget ${pennies.format(inputs.monthly)} · Invested ${pennies.format(invested)} · Unallocated ${pennies.format(Math.max(0, inputs.monthly - invested))}`;
   }
   element('allocation-note').textContent = !shared() ? 'Each selected wrapper receives the full monthly budget in a separate scenario.' :
-    `One shared budget of ${pennies.format(inputs.monthly)}/month. ${allocation.mode === 'custom' ? 'Targets are capped; over-budget targets scale down and unused cash stays outside.' : allocation.mode === 'priority' ? 'Lower rank numbers are funded first; ties follow displayed order.' : 'Unused capacity is redistributed to eligible selected wrappers with positive weights.'} ${portfolio && portfolio.openingUnused > .005 ? `${pennies.format(portfolio.openingUnused)} of the opening pot is unallocated.` : ''}`;
+    `One shared budget of ${pennies.format(inputs.monthly)}/month. ${allocation.mode === 'custom' ? 'Enter monthly targets in pounds. Bars show the actual first-month share of the budget, after limits (not bonuses or relief). Over-budget targets scale down; unused cash stays outside.' : allocation.mode === 'priority' ? 'Lower rank numbers are funded first; ties follow displayed order.' : 'Unused capacity is redistributed to eligible selected wrappers with positive weights.'} ${portfolio && portfolio.openingUnused > .005 ? `${pennies.format(portfolio.openingUnused)} of the opening pot is unallocated.` : ''}`;
 }
 
 function readInputs(): Inputs | null {
@@ -102,14 +123,14 @@ function graphValue(point: Point): number | null {
 }
 function render(animate = false, rescale = false, transition = false): void {
   const year = Number(slider.value);
-  renderExample(year);
+  renderExamples(year);
   element('year-label').textContent = `Year ${year} · Adult ${inputs.startAge + year} · Child ${inputs.childAge + year}`;
   element('results').innerHTML = wrappers.filter(w => visible.has(w.id)).map(w => {
     const p = series[w.id][year];
     const amount = (v: number) => pounds(display(v, year));
     const available = eligible(w.id, inputs);
     const name = w.id === 'jisa' ? (inputs.childAge + year < 18 ? 'JISA' : 'JISA → ISA') : w.name;
-    return `<tr><td><span class="dot" style="background:${w.color}"></span>${name}</td>
+    return `<tr><td><span class="dot" style="background:${seriesColor(w.id, w.color)}"></span>${name}</td>
       <td>${pounds(p.paid)}</td><td>${pounds(p.boost)}</td>
       <td>${available ? amount(p.balance) : 'Ineligible'}</td>
       <td>${p.net === null ? (available ? 'Locked' : '—') : amount(p.net)}</td><td>${shared() ? '—' : pounds(p.unused)}</td></tr>`;
@@ -127,16 +148,11 @@ function render(animate = false, rescale = false, transition = false): void {
   });
   element('chart-note').textContent = `${real.checked ? 'Today’s pounds.' : 'Nominal pounds.'} ${net.checked ? 'Estimated full withdrawal; locked accounts are omitted until accessible.' : 'Account balances before final withdrawal tax or charges.'} Click the chart or use the slider to inspect a year. ${shared() ? 'Shared contributions and balances recalculate when selection changes. The axis stays fixed unless more space is needed; replay resets the scale. Total net sums only accessible amounts (including the child’s). ' : 'The vertical axis adjusts to selected wrappers; financial values are unchanged. '}Identical forecasts may overlap.`;
 }
-function renderExample(year: number): void {
-  const rate = monthlyRate(inputs.annualReturn, inputs.fee);
-  const months = year * 12;
-  const { initial, monthly } = inputs;
-  const result = futureValue(initial, monthly, rate, months);
-  const r = Number(rate.toPrecision(9));
-  element('worked-equation').textContent = rate === 0
-    ? `FV = ${initial} + ${monthly} × ${months} ≈ ${pennies.format(result)}`
-    : `FV = ${initial}(1 + (${r}))^${months} + ${monthly}[(1 + (${r}))^${months} − 1]/(${r}) ≈ ${pennies.format(result)}`;
-  element('worked-year').textContent = `After ${year} years (${months} months), with r ≈ ${r} per month.`;
+function renderExamples(year: number): void {
+  const examples = workedExamples(inputs, year);
+  for (const output of document.querySelectorAll<HTMLElement>('[data-example]')) {
+    output.textContent = examples[output.dataset.example!].calculation;
+  }
 }
 function renderEquations(): void {
   const rate = monthlyRate(inputs.annualReturn, inputs.fee);
@@ -147,8 +163,8 @@ function renderEquations(): void {
     priority: {title: 'Priority allocation', equations: [['priorityAllocation', 'Cⱼ = min(C remaining, Aⱼ, applicable shared ISA cap)']], note: 'Visit wrappers in rank order; A is remaining out-of-pocket contribution capacity.'},
     custom: {title: 'Custom allocation', equations: [['customAllocation', 's = min(1, C / Σqₖ); Cⱼ = min(sqⱼ, Aⱼ)']], note: 'q is the monthly target after escalation. If the adult ISA group exceeds its shared cap, its allocations are reduced proportionally. Unused cash is not redistributed.'},
   };
-  const blocks = [allocationEquations[allocation.mode],
-    ...(shared() ? [{title: 'Portfolio total', equations: [['portfolioTotal', 'B total = ΣBⱼ; accessible net = Σ accessible netⱼ']], note: 'Combined adult and child balances; locked pots are excluded only from accessible net.'}] : []),
+  const blocks = [...Object.values(allocationEquations).map(block => ({...block, equations: block.equations.filter(([name]) => name !== 'redistribute')})),
+    {title: 'Redistribution and portfolio totals', equations: [['redistribute', 'Repeat proportional allocation of remaining budget subject to capacity'], ['portfolioTotal', 'B total = ΣBⱼ; accessible net = Σ accessible netⱼ']], note: 'Combined adult and child balances; locked pots are excluded only from accessible net.'},
     { title: 'Compound growth', equations: [
       ['monthlyRate', `r = [(1 + R)(1 − f)]^(1/12) − 1 = ${percent(rate)}`],
       ['monthlyBalance', 'Bₘ₊₁ = max(0, Bₘ(1 + r) − Tₘ) + Cₘ'],
@@ -181,10 +197,31 @@ function renderEquations(): void {
       ['realValue', `Real value = B / (1 + i)^years`],
     ], note: `i = ${percent(inputs.inflation)} (annual inflation rate). Converts the balance into today’s purchasing power.` },
   ];
+  const open = new Set(Array.from(document.querySelectorAll<HTMLDetailsElement>('#equations details[open]'), detail => detail.dataset.function));
+  const examples = workedExamples(inputs, Number(slider.value));
   element('equations').innerHTML = blocks.map(({title, equations, note}) =>
-    `<div><h3>${title}</h3>${equations.map(([name, equation]) =>
-      `<p class="equation"><a class="function-name" href="${sourceLink(name)}" target="_blank" rel="noopener noreferrer">${name}()</a><code>${equation}</code></p>`).join('')}<p>${note}</p></div>`).join('');
+    `<div><h3>${title}</h3><p>${note}</p>${equations.map(([name, equation]) => equationEntry(name,equation,examples[name],open.has(name),true)).join('')}</div>`).join('');
 }
+function equationEntry(name: string, equation: string, example: {url:string;reference:string;calculation:string}, open: boolean, accumulation: boolean): string {
+  const [title, discipline, rationale] = concepts[name];
+  return `<details class="math-entry equation" data-function="${name}" ${open?'open':''}><summary>${title}</summary>
+    <p class="muted">${discipline}</p><code>${equation}</code><p><strong>Variables:</strong> ${variables[name]}</p><p><strong>Derivation / model:</strong> ${rationale}</p>
+    <div class="equation-links"><a class="function-name" href="${sourceLink(name)}" target="_blank" rel="noopener noreferrer">${name}()</a>
+    <a class="reference-link" href="${example.url}" target="_blank" rel="noopener noreferrer">Reference: ${example.reference}</a></div>
+    <p><strong>Worked example</strong></p><p ${accumulation?`data-example="${name}"`:''}>${example.calculation}</p></details>`;
+}
+function renderFoundations(): void {
+  element('foundation-equations').innerHTML = '<h3>Foundational mathematics</h3><p>Start with the Learn tab for a step-by-step introduction.</p>' + Object.entries(foundationExamples()).map(([name,example])=>equationEntry(name,example.equation,example,false,false)).join('');
+}
+function renderDrawdownEquations(): void {
+  const config = drawdownExampleInputs();
+  if(!config) return;
+  const open = new Set(Array.from(document.querySelectorAll<HTMLDetailsElement>('#draw-equations details[open]'), detail => detail.dataset.function));
+  const examples = drawdownExamples(config);
+  element('draw-equations').innerHTML = `<div><h3>Drawdown and withdrawal taxation</h3><p>Annual end-of-year gross withdrawals; examples use the last valid drawdown assumptions.</p>${Object.entries(examples).map(([name, example])=>equationEntry(name,example.equation,example,open.has(name),false)).join('')}</div>`;
+}
+ document.addEventListener('drawdown-updated',renderDrawdownEquations);
+
 function update(): void {
   const next = readInputs();
   const error = element('error');
@@ -202,11 +239,10 @@ function update(): void {
   renderEquations();
   render(true);
 }
-element('legend').innerHTML = wrappers.map(w => `<div class="allocation-item"><label><input type="checkbox" data-wrapper="${w.id}" checked><span class="dot" style="background:${w.color}"></span>${w.name}</label><label for="amount-${w.id}" id="amount-label-${w.id}" class="allocation-value" hidden></label><input id="amount-${w.id}" data-amount="${w.id}" type="number" hidden><span class="allocation-value" id="allocation-${w.id}"></span></div>`).join('');
+element('legend').innerHTML = wrappers.map(w => `<div class="allocation-item"><label><input type="checkbox" data-wrapper="${w.id}" checked><span class="dot" style="background:${seriesColor(w.id, w.color)}"></span>${w.name}</label><label for="amount-${w.id}" id="amount-label-${w.id}" class="allocation-value" hidden></label><input id="amount-${w.id}" data-amount="${w.id}" type="number" hidden><progress class="allocation-share" id="share-${w.id}" max="1" value="0" style="--account-color:${seriesColor(w.id, w.color)}" hidden></progress><span class="allocation-value" id="allocation-${w.id}" hidden></span></div>`).join('');
 function allocationChanged(): void {
   calculate();
   refreshAllocation();
-  renderEquations();
   render(false, true, shared());
 }
 mode.addEventListener('change', () => {
@@ -219,7 +255,7 @@ element('toggle-wrappers').addEventListener('click', () => {
   else for (const wrapper of wrappers) visible.add(wrapper.id);
   allocationChanged();
 });
-element('legend').addEventListener('change', event => {
+function changeAllocationControl(event: Event): void {
   const input = event.target as HTMLInputElement;
   if (input.dataset.amount) {
     const id = input.dataset.amount as Wrapper;
@@ -229,9 +265,16 @@ element('legend').addEventListener('change', event => {
     allocationChanged();
     return;
   }
+  if (!input.dataset.wrapper) return;
   const wrapper = input.dataset.wrapper as Wrapper;
   if (input.checked) visible.add(wrapper); else visible.delete(wrapper);
   allocationChanged();
+}
+element('legend').addEventListener('input', event => {
+  if ((event.target as HTMLInputElement).type === 'range') changeAllocationControl(event);
+});
+element('legend').addEventListener('change', event => {
+  if ((event.target as HTMLInputElement).type !== 'range') changeAllocationControl(event);
 });
 const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
 function selectTab(selected: HTMLButtonElement): void {
@@ -241,6 +284,8 @@ function selectTab(selected: HTMLButtonElement): void {
     tab.tabIndex = active ? 0 : -1;
     element(tab.getAttribute('aria-controls')!).hidden = !active;
   }
+  if (selected.id === 'simulator-tab') element('replay').click();
+  if (selected.id === 'drawdown-tab') element('draw-replay').click();
 }
 for (const tab of tabs) {
   tab.addEventListener('click', () => selectTab(tab));
@@ -272,4 +317,6 @@ chart.addEventListener('click', event => {
 real.addEventListener('change', () => render(true));
 net.addEventListener('change', () => render(true));
 element('replay').addEventListener('click', () => render(true));
+initLearn(sourceLink);
+renderFoundations();
 update();

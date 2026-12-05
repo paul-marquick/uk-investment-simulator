@@ -10,14 +10,30 @@
 <body>
   <main>
     <header>
-      <h1>UK Investment Simulator</h1>
+      <div class="header-title">
+        <h1>UK Investment Simulator</h1>
+        <label class="theme-picker">Theme <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+      </div>
       <p>Explore how contributions, compounding and UK tax wrappers interact. An educational model, not financial advice.</p>
     </header>
     <nav class="tabs" role="tablist" aria-label="Page sections">
-      <button id="simulator-tab" type="button" role="tab" aria-selected="true" aria-controls="simulator-panel">Simulator</button>
-      <button id="information-tab" type="button" role="tab" aria-selected="false" aria-controls="information-panel" tabindex="-1">Information</button>
+      <button id="learn-tab" type="button" role="tab" aria-selected="true" aria-controls="learn-panel">Learn</button>
+      <button id="simulator-tab" type="button" role="tab" aria-selected="false" aria-controls="simulator-panel" tabindex="-1">Accumulation</button>
+      <button id="drawdown-tab" type="button" role="tab" aria-selected="false" aria-controls="drawdown-panel" tabindex="-1">Drawdown</button>
+      <button id="mathematics-tab" type="button" role="tab" aria-selected="false" aria-controls="mathematics-panel" tabindex="-1">Mathematics</button>
+      <button id="information-tab" type="button" role="tab" aria-selected="false" aria-controls="information-panel" tabindex="-1">Investment Wrappers</button>
     </nav>
-    <div id="simulator-panel" role="tabpanel" aria-labelledby="simulator-tab">
+    <div id="learn-panel" role="tabpanel" aria-labelledby="learn-tab">
+      <section class="learn-intro">
+        <h2>From simple numbers to investment mathematics</h2>
+        <p>Start with patterns of ones, then discover how savings, interest and withdrawals work. No prior financial knowledge is needed. Explore at your own pace; the examples are separate from your simulator settings.</p>
+        <label class="lesson-picker">Choose a lesson <select id="lesson-picker"></select></label>
+        <div class="lesson-progress"><span id="lesson-counter"></span><progress id="lesson-progress" aria-label="Current lesson position" max="14" value="1"></progress></div>
+        <div id="lesson-content"></div>
+        <div class="lesson-navigation"><button type="button" id="lesson-previous">← Previous lesson</button><button type="button" id="lesson-next">Next lesson →</button></div>
+      </section>
+    </div>
+    <div id="simulator-panel" role="tabpanel" aria-labelledby="simulator-tab" hidden>
       <form id="inputs">
         <h2>Assumptions</h2>
         <div class="fields">
@@ -82,16 +98,56 @@
         </table></div>
         <p class="muted">* Estimated full withdrawal, not a tax return. Contributions, boosts and unused budget are nominal historical totals; the opening balance is excluded. In shared modes, unused budget is shown on the total row only; unallocated cash does not grow. JISA belongs to the child, so the total combines two owners.</p>
       </section>
-      <section>
-        <h2>Equations</h2>
-        <p class="muted">Monthly contributions are added at the end of each month. Click a function name to inspect its TypeScript source on GitHub.</p>
-        <div id="equations"></div>
-        <details class="worked-example">
-          <summary>Worked example · compound interest</summary>
-          <p class="muted">A separate mathematical example using the full monthly budget, the opening balance and the investment return after fees. Assumes constant contributions and no taxes, bonuses, limits, inflation or allocation between wrappers. It is not a wrapper forecast.</p>
-          <p id="worked-year"></p>
-          <code id="worked-equation"></code>
+    </div>
+    <div id="drawdown-panel" role="tabpanel" aria-labelledby="drawdown-tab" hidden>
+      <form id="drawdown-inputs">
+        <h2>Withdrawal assumptions</h2>
+        <p class="muted">Explore gross withdrawals and estimated net receipts. Growth is monthly; withdrawals occur once at the end of each simulated year. No new contributions.</p>
+        <div class="fields">
+          <label>Starting portfolio <select name="source"><option value="forecast">From accumulation</option><option value="manual">Manual opening balances</option></select></label>
+          <label id="draw-scenario-label">Independent scenario <select name="scenario"></select></label>
+          <label>Start age <input name="startAge" type="number" min="18" max="119" value="65" required></label>
+          <label>End age <input name="endAge" type="number" min="19" max="120" value="95" required></label>
+          <label>Annual investment return (%) <input name="annualReturn" type="number" min="-50" max="30" step="any" value="5" required></label>
+          <label>Withdrawal strategy <select name="strategy"><option value="fixed">Fixed amount</option><option value="percentage">Fixed percentage</option><option value="inflation">Inflation adjusted</option><option value="interest">Interest only</option><option value="duration" selected>Fixed duration</option><option value="lump">Lump sum</option><option value="dynamic">Dynamic (balance cap)</option></select></label>
+          <label data-draw-field="monthly" hidden>Monthly equivalent (£) <input name="monthly" type="number" min="0" max="10000000" step="any" value="1000" required></label>
+          <label data-draw-field="percentage" hidden>Annual percentage (%) <input name="percentage" type="number" min="0" max="100" step="any" value="4" required></label>
+          <label data-draw-field="lump" hidden>Lump sum (£) <input name="lump" type="number" min="0" max="100000000" step="any" value="10000" required></label>
+          <label data-draw-field="lumpAge" hidden>Age at withdrawal (year end) <input name="lumpAge" type="number" min="19" max="120" value="70" required></label>
+        </div>
+        <p class="muted" id="draw-source-note"></p>
+        <details id="manual-opening" hidden><summary>Manual opening balances</summary><div class="fields" id="manual-balances"></div><div class="fields"><label>GIA acquisition cost (£) <input name="giaBasis" type="number" min="0" max="100000000" step="any" value="0"></label><label>Child age (JISA) <input name="childAge" type="number" min="0" max="120" value="18"></label></div></details>
+        <details><summary>Withdrawal allocation and tax assumptions</summary>
+          <div class="fields"><label>Withdrawal allocation <select name="allocation"><option value="equal">Equal</option><option value="weighted">Weighted</option><option value="priority">Priority</option><option value="custom">Custom monthly targets</option></select></label>
+          <label>Remaining pension tax-free allowance (£) <input name="pensionAllowance" type="number" min="0" max="268275" step="any" value="268275" required></label>
+          <label><span><input name="allowChild" type="checkbox"> Include child-owned JISA / ISA withdrawals</span></label></div>
+          <div class="legend" id="draw-accounts"></div>
+          <p class="muted">Fees, inflation, cash interest and tax rates come from Accumulation assumptions. Priority 1 is first; equal/weighted redistribute blocked withdrawals. Custom targets are monthly equivalents; unused requests remain unmet. JISA is excluded from adult receipts unless explicitly included.</p>
         </details>
+        <p id="draw-strategy-note" class="muted"></p><p id="draw-error" class="error" role="status" hidden></p>
+      </form>
+      <section>
+        <h2>Projected drawdown</h2>
+        <div class="toolbar"><button id="draw-replay" type="button">Replay animation</button></div>
+        <div class="toolbar chart-layers">
+          <label><input id="draw-per-account" type="checkbox" checked> Account balances</label>
+          <label><input id="draw-total" type="checkbox" checked> Total capital</label>
+          <label><input id="draw-income" type="checkbox"> Annual gross / net income</label>
+          <label><input id="draw-baseline" type="checkbox"> Without withdrawals</label>
+          <label><input id="draw-cumulative" type="checkbox"> Cumulative net / shortfall</label>
+        </div>
+        <div id="draw-legend" class="toolbar chart-legend" aria-label="Visible chart series"></div>
+        <svg id="draw-chart" viewBox="0 0 760 330" role="img" aria-label="Drawdown account balances and optional income or comparison curves"></svg>
+        <p class="muted">Solid lines show balances; dashed and dotted lines show comparison or withdrawal amounts. All layers share the same pound scale; annual income is a flow, not an account balance.</p>
+        <label class="year-control">Inspect forecast: <strong id="draw-year-label"></strong><input id="draw-year" type="range" min="0" max="30" value="30" step="1"></label>
+        <p id="draw-summary" class="budget-summary"></p>
+        <div class="table-wrap"><table><thead><tr><th>Wrapper</th><th>Remaining</th><th>Gross this year</th><th>Net this year</th><th>Depleted at age*</th></tr></thead><tbody id="draw-results"></tbody></table></div>
+        <p class="muted">* First projected year-end with less than one penny remaining, if reached. JISA uses the child’s age. <br>Tax is illustrative: flat pension tax on taxable receipts, phased 25% tax-free payments capped by remaining allowance, pro-rata GIA cost basis and one annual CGT exemption, LISA charge before age 60. No actual tax-band calculation, annuity pricing or first-home exception. Child-owned capital is omitted from adult drawdown by default; enable it only to explore a combined household scenario.</p>
+      </section>
+    </div>
+    <div id="mathematics-panel" role="tabpanel" aria-labelledby="mathematics-tab" hidden>
+      <section><h2>Mathematics</h2><p>Explore the mathematical concepts behind the model. Expand an equation for its variables, derivation or modelling rationale, live worked example, and assumptions. Each function links to its implementation and a relevant reference.</p>
+        <div id="foundation-equations"></div><div id="equations"></div><div id="draw-equations"></div>
       </section>
     </div>
     <div id="information-panel" role="tabpanel" aria-labelledby="information-tab" hidden>
@@ -118,6 +174,11 @@
         <p>In shared modes the opening pot is split by the same strategy (custom uses its targets as weights), without tax relief or allowance usage. All rules are applied on simulated year boundaries. A total is a combined adult and child balance, not one person's accessible wealth.</p>
       </section>
       <section>
+        <h2>Ways to access pension wealth</h2>
+        <p>These are pension access methods, not mathematical withdrawal rates. A pension can be left invested in flexi-access drawdown, accessed in phases, used to buy an annuity, or taken as lump sums. The Drawdown tab illustrates phased cash payments with a limited tax-free portion. It does not simulate annuity quotes or the separate crystallised and uncrystallised pots of flexi-access drawdown.</p>
+        <p><a href="https://www.gov.uk/personal-pensions-your-rights/how-you-can-take-pension" target="_blank" rel="noopener noreferrer">GOV.UK: how you can take your pension</a> · <a href="https://www.gov.uk/tax-on-pension/tax-free" target="_blank" rel="noopener noreferrer">Tax-free pension amounts</a></p>
+      </section>
+      <section>
         <h2>Model assumptions</h2>
         <p>Educational, deterministic forecast, not an investment recommendation. Rules are a simplified 2026/27 snapshot, not a prediction of future legislation. Choose independent forecasts or a shared budget. These are experiments, not recommended allocations.</p>
         <details><summary>Limitations and official sources</summary>
@@ -129,12 +190,12 @@
             <li>GIA dividends are estimated monthly and tax is paid from the pot; dividend and CGT exemptions are assumed wholly available. Gains are realised only at the selected withdrawal year. No tax-band interactions or loss relief.</li>
             <li>Cash ISA uses its own interest rate without investment fees. Returns are constant, with no market volatility. All rates, allowances and earnings are held constant except the optional contribution escalation.</li>
           </ul>
-          <p>GOV.UK: <a href="https://www.gov.uk/individual-savings-accounts">ISA</a> · <a href="https://www.gov.uk/lifetime-isa">LISA</a> · <a href="https://www.gov.uk/lifetime-isa/withdrawing-money-from-your-lifetime-isa">LISA withdrawals</a> · <a href="https://www.gov.uk/junior-individual-savings-accounts">JISA</a> · <a href="https://www.gov.uk/government/publications/rates-and-allowances-pension-schemes/pension-schemes-rates">Pension allowances</a> · <a href="https://www.gov.uk/hmrc-internal-manuals/pensions-tax-manual/ptm028000">Pension age</a> · <a href="https://www.gov.uk/tax-on-dividends">Dividends</a> · <a href="https://www.gov.uk/guidance/capital-gains-tax-rates-and-allowances">CGT</a>.</p>
+          <p>GOV.UK: <a href="https://www.gov.uk/individual-savings-accounts" target="_blank" rel="noopener noreferrer">ISA</a> · <a href="https://www.gov.uk/lifetime-isa" target="_blank" rel="noopener noreferrer">LISA</a> · <a href="https://www.gov.uk/lifetime-isa/withdrawing-money-from-your-lifetime-isa" target="_blank" rel="noopener noreferrer">LISA withdrawals</a> · <a href="https://www.gov.uk/junior-individual-savings-accounts" target="_blank" rel="noopener noreferrer">JISA</a> · <a href="https://www.gov.uk/government/publications/rates-and-allowances-pension-schemes/pension-schemes-rates" target="_blank" rel="noopener noreferrer">Pension allowances</a> · <a href="https://www.gov.uk/hmrc-internal-manuals/pensions-tax-manual/ptm028000" target="_blank" rel="noopener noreferrer">Pension age</a> · <a href="https://www.gov.uk/tax-on-dividends" target="_blank" rel="noopener noreferrer">Dividends</a> · <a href="https://www.gov.uk/guidance/capital-gains-tax-rates-and-allowances" target="_blank" rel="noopener noreferrer">CGT</a>.</p>
         </details>
       </section>
     </div>
     <footer>
-      UK Investment Simulator · v0.4.1 ·
+      UK Investment Simulator · v0.6.0 ·
       <a href="https://github.com/paul-marquick/uk-investment-simulator" target="_blank" rel="noopener noreferrer">GitHub</a>
     </footer>
   </main>

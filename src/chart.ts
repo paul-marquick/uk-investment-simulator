@@ -3,8 +3,12 @@ import { wrappers, type Wrapper, type Point } from './simulator';
 export type SeriesId = Wrapper | 'total';
 export type Series = Record<SeriesId, Point[]>;
 const curves = [...wrappers, { id: 'total' as const, name: 'Total portfolio', color: '#17212f' }];
+export function seriesColor(id: string, fallback: string): string {
+  return `var(--series-${id}, ${fallback})`;
+}
 export type ChartOptions = {
-  years: number; startAge: number; year: number; visible: Set<SeriesId>; eligible: Set<SeriesId>;
+  years: number; startAge: number; year: number; visible: ReadonlySet<string>; eligible: ReadonlySet<string>;
+  curves?: readonly {id: string; name: string; color: string; dash?: string}[]; axisLabel?: string;
   value: (point: Point) => number | null; animate: boolean; rescale?: boolean; transition?: boolean; stableScale?: boolean;
 };
 const money = new Intl.NumberFormat('en-GB', {
@@ -22,14 +26,15 @@ export function chartYearAt(svg: SVGSVGElement, event: MouseEvent, years: number
   return Math.round((point.x - left) / (right - left) * years);
 }
 
-type Values = Record<SeriesId, (number | null)[]>;
+type Values = Record<string, (number | null)[]>;
 type AnimationState = { max: number; frame: number; revealStart?: number; values: Values };
 const animations = new WeakMap<SVGSVGElement, AnimationState>();
 
-export function drawChart(svg: SVGSVGElement, series: Series, options: ChartOptions): void {
+export function drawChart(svg: SVGSVGElement, series: Record<string, Point[]>, options: ChartOptions): void {
   const previous = animations.get(svg);
   if (previous) cancelAnimationFrame(previous.frame);
-  const selected = curves.filter(w => options.eligible.has(w.id) && options.visible.has(w.id));
+  const activeCurves = options.curves ?? curves;
+  const selected = activeCurves.filter(w => options.eligible.has(w.id) && options.visible.has(w.id));
   const peak = Math.max(0, ...selected.flatMap(w => series[w.id].map(p => options.value(p) ?? 0)));
   // Leave a little headroom; use actual values rather than rounding the axis maximum.
   const minimum = options.stableScale && !options.animate ? previous?.max ?? 1 : 1;
@@ -38,7 +43,7 @@ export function drawChart(svg: SVGSVGElement, series: Series, options: ChartOpti
   const start = performance.now();
   const morph = !!(options.transition && previous && !reducedMotion);
   const from = (options.rescale || morph) && !reducedMotion ? (previous?.max ?? target) : target;
-  const goal = Object.fromEntries(curves.map(w => [w.id, series[w.id].map(options.value)])) as Values;
+  const goal = Object.fromEntries(activeCurves.map(w => [w.id, series[w.id].map(options.value)])) as Values;
   const state: AnimationState = {
     max: from, frame: 0, values: goal,
     revealStart: reducedMotion ? undefined : options.animate ? start : options.rescale && !morph ? previous?.revealStart : undefined,
@@ -48,7 +53,7 @@ export function drawChart(svg: SVGSVGElement, series: Series, options: ChartOpti
     const scaleProgress = from === target && !morph ? 1 : Math.min(1, Math.max(0, (time - start) / 350));
     const eased = 1 - (1 - scaleProgress) ** 3;
     state.max = from + (target - from) * eased;
-    state.values = morph ? Object.fromEntries(curves.map(w => [w.id, goal[w.id].map((v, i) => {
+    state.values = morph ? Object.fromEntries(activeCurves.map(w => [w.id, goal[w.id].map((v, i) => {
       const old = previous!.values[w.id]?.[i];
       return v === null ? null : (old ?? 0) + (v - (old ?? 0)) * eased;
     })])) as Values : goal;
@@ -60,9 +65,9 @@ export function drawChart(svg: SVGSVGElement, series: Series, options: ChartOpti
   frame(start);
 }
 
-function paint(svg: SVGSVGElement, series: Series, options: ChartOptions, max: number, reveal: number, values: Values): void {
+function paint(svg: SVGSVGElement, series: Record<string, Point[]>, options: ChartOptions, max: number, reveal: number, values: Values): void {
   const { years, startAge, year, visible } = options;
-  const available = curves.filter(w => options.eligible.has(w.id) && visible.has(w.id));
+  const available = (options.curves ?? curves).filter(w => options.eligible.has(w.id) && visible.has(w.id));
   const magnitude = 10 ** Math.floor(Math.log10(max / 4));
   const step = ([1, 2, 2.5, 5, 10].find(n => n * magnitude >= max / 4) ?? 10) * magnitude;
   const x = (t: number) => left + (right - left) * t / years;
@@ -78,10 +83,12 @@ function paint(svg: SVGSVGElement, series: Series, options: ChartOptions, max: n
     const t = Math.round(i * years / ticks);
     html += `<text x="${x(t)}" y="312" text-anchor="middle">${startAge + t}</text>`;
   }
-  html += '<text x="403" y="327" text-anchor="middle">Adult age (JISA uses child age separately)</text>';
-  html += `<line x1="${x(year)}" x2="${x(year)}" y1="${top}" y2="${bottom}" stroke="#94a3b8" stroke-dasharray="4 4"/>`;
-  html += `<defs><clipPath id="reveal"><rect x="${left - 3}" y="${top - 4}" width="${(right - left + 6) * reveal}" height="${bottom - top + 8}"/></clipPath></defs><g clip-path="url(#reveal)">`;
+  html += `<text x="403" y="327" text-anchor="middle">${options.axisLabel ?? 'Adult age (JISA uses child age separately)'}</text>`;
+  html += `<line x1="${x(year)}" x2="${x(year)}" y1="${top}" y2="${bottom}" stroke="var(--chart-guide)" stroke-dasharray="4 4"/>`;
+  html += `<defs><clipPath id="${svg.id}-reveal"><rect x="${left - 3}" y="${top - 4}" width="${(right - left + 6) * reveal}" height="${bottom - top + 8}"/></clipPath></defs><g clip-path="url(#${svg.id}-reveal)">`;
   for (const w of available) {
+    const color = seriesColor(w.id, w.color);
+    const dash = ('dash' in w ? w.dash : undefined) ?? (w.id === 'total' ? '7 4' : '');
     html += `<g data-series="${w.id}">`;
     let path = '', started = false;
     for (const p of series[w.id]) {
@@ -90,16 +97,16 @@ function paint(svg: SVGSVGElement, series: Series, options: ChartOptions, max: n
       path += `${started ? 'L' : 'M'}${x(p.year)},${y(v)} `;
       started = true;
     }
-    if (path) html += `<path class="series" stroke="${w.color}" ${w.id === 'total' ? 'stroke-dasharray="7 4"' : ''} d="${path}"/>`;
+    if (path) html += `<path class="series" stroke="${color}" ${dash ? `stroke-dasharray="${dash}"` : ''} d="${path}"/>`;
     // A single accessible point still needs a marker.
     for (const p of series[w.id]) {
       const v = values[w.id][p.year];
       if (v !== null && (p.year === 0 || values[w.id][p.year - 1] === null)) {
-        html += `<circle cx="${x(p.year)}" cy="${y(v)}" r="2.5" fill="${w.color}"/>`;
+        html += `<circle cx="${x(p.year)}" cy="${y(v)}" r="2.5" fill="${color}"/>`;
       }
     }
     const v = values[w.id][year];
-    if (v !== null) html += `<circle cx="${x(year)}" cy="${y(v)}" r="4" fill="${w.color}" stroke="white"/>`;
+    if (v !== null) html += `<circle cx="${x(year)}" cy="${y(v)}" r="4" fill="${color}" stroke="var(--page-bg)"/>`;
     html += '</g>';
   }
   html += '</g>';

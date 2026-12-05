@@ -27,6 +27,11 @@ Deploy `dist/` to any static host, including GitHub Pages. Vite uses relative as
 - `src/style.css` — plain CSS.
 - `src/simulator.ts` — pure financial calculations, wrapper rules and defaults.
 - `src/allocation.ts` — budget allocation, shared contribution limits and portfolio totals.
+- `src/examples.ts` — worked examples and reference links.
+- `src/mathematics.ts` — mathematical names, variables and derivations/model rationale.
+- `src/drawdown.ts` — pure withdrawal functions and forecast.
+- `src/drawdown-ui.ts` — withdrawal inputs and chart rendering.
+- `docs/equations.md` — model-specific algorithm documentation.
 - `src/chart.ts` — SVG chart, reveal and value interpolation.
 - `src/main.ts` — inputs, rendering and event handling.
 - `tests/*.test.mjs` — Node's built-in test runner (no test library).
@@ -44,12 +49,31 @@ A shared portfolio has one adult ISA allowance across Cash ISA, S&S ISA and LISA
 
 Contributions occur at month-end. Investment return includes dividends. Cash ISA uses its own interest rate. Click inside the chart or use the age slider to inspect yearly snapshots. The selected year is preserved when assumptions change unless it was at the end of the forecast; the JISA uses a separate child age and converts to an adult ISA at 18.
 
-UK 2026/27 rules are frozen for the forecast, with age 57 used for SIPP access (the normal minimum from April 2028). This is an educational model, not a personal tax calculation or investment recommendation. See the Information tab for limitations and official sources. Simplifications include full simulated tax years, basic-rate relief at source only, flat withdrawal tax, no pension carry-forward/taper/MPAA, and estimated GIA dividend tax and end-point CGT.
+UK 2026/27 rules are frozen for the forecast, with age 57 used for SIPP access (the normal minimum from April 2028). This is an educational model, not a personal tax calculation or investment recommendation. See the Investment Wrappers tab for limitations and official sources. Simplifications include full simulated tax years, basic-rate relief at source only, flat withdrawal tax, no pension carry-forward/taper/MPAA, and estimated GIA dividend tax and end-point CGT.
 
 The small icon next to the wrapper list clears all selections, or selects all when none are selected. In shared mode clearing the selection leaves the entire budget unallocated. In independent mode selection only changes visibility and scale. In shared modes selection also recalculates actual balances, and the chart interpolates to the new values. Its axis retains its scale unless more headroom is required; replay resets the scale.
 
-Each displayed equation links to its corresponding exported function in `src/simulator.ts` or `src/allocation.ts` on GitHub. Links are derived from the source imported by Vite, targeting `paul-marquick/uk-investment-simulator` on `master`; they will resolve when the matching files are pushed and visible. Because `master` evolves, an older deployment can have stale line anchors until rebuilt. The closed-form future value is a reference and test of the monthly recurrence. A collapsible worked example substitutes the current assumptions and inspected year into that formula; it is a separate constant-contribution example, not a wrapper forecast. Shared modes show first-month budget, invested amount and unallocated amount before any relief or bonuses.
+Each displayed equation links to its corresponding exported function in `src/simulator.ts`, `src/allocation.ts` or `src/drawdown.ts` on GitHub. Links are derived from the source imported by Vite, targeting `paul-marquick/uk-investment-simulator` on `master`; they will resolve when the matching files are pushed and visible. Because `master` evolves, an older deployment can have stale line anchors until rebuilt. The closed-form future value is a reference and test of the monthly recurrence. Every displayed equation has a collapsible worked example computed by its matching TypeScript function and a reference to Wikipedia, GOV.UK or `docs/equations.md`. Examples use live assumptions or explicitly illustrative values; they are not wrapper forecasts. The account list is vertical, weighted mode uses relative-weight sliders (0–100), and priority uses rank sliders (1–6, lower first). Shared modes show first-month budget, invested amount and unallocated amount before any relief or bonuses.
 
 ## Development principles
 
 Prefer clarity over abstractions. Keep calculations separate from browser code. Add new financial assumptions only when needed and cover them with tests. No framework unless there is a compelling reason.
+
+In custom mode, numeric fields specify monthly targets in pounds. Read-only coloured progress bars compare the actual first-month out-of-pocket contributions against the same total monthly budget; the amounts and percentages exclude bonuses and relief. Independent mode shows only the account checkboxes; equal mode has no per-account input. Reference links are displayed alongside each equation’s source link.
+
+
+## Drawdown and mathematics (v0.5.0)
+
+Five tabs: Learn, Accumulation, Drawdown, Mathematics and Investment Wrappers. Drawdown can start from final accumulation balances or manually specified account balances. Independent accumulation scenarios are never combined. Shared accumulation carries over the selected portfolio and GIA basis; the child-owned JISA is excluded from adult drawdown by default. A child-only independent scenario follows the child's own age. Set a later end age if the linked start age reaches or exceeds it.
+
+Seven annual withdrawal strategies (fixed, percentage, inflation adjusted, interest only, fixed duration, lump sum, adaptive cap) and four allocation modes (equal, weighted, priority, custom). Withdrawals are gross requests, paid at year end after monthly growth; the monthly equivalent is not paid monthly. Net receipts deduct estimated GIA realised gains tax, pension tax or LISA charge. Shortfall is gross unmet request, not net income. GIA uses a simplified pro-rata basis and resets the exemption annually; SIPP uses phased 25% tax-free payments limited by remaining allowance and flat tax on the rest; access age 57. The annuity payment formula assumes one common net growth rate, so mixed portfolios need not hit exactly zero at the target age. Constant rates and frozen tax rules only. See the Mathematics tab for all 35 named mathematical concepts, expandable examples, variables, derivations or modelling rationale, and references. This is not a pension product comparison, annuity quote, Monte Carlo model or personal financial calculator.
+
+## Chart layers and themes (v0.5.1)
+
+Drawdown defaults to fixed duration and shows individual remaining account balances and total capital in the existing SVG. Toggle annual gross/net income, a no-withdrawal comparison (the same model with zero withdrawals), or cumulative receipts/shortfall as overlays on the same pound axis. Annual income is a flow, not capital. Depletion age is the first projected year-end with less than a penny remaining, if reached. Mixed rates, restrictions and allocation rules may prevent exact target-age depletion. The light/dark/system picker applies to both charts and all tabs; preference is saved locally when storage is available. External page links open in a new tab.
+
+## Guided learning (v0.6.0)
+
+Learn is the default tab. Fourteen short lessons progress from constant sequences and arithmetic/geometric progressions through sums, percentages, powers, interest, monthly rates, regular contributions, inflation, fees, wrapper rules, allocation, drawdown and annuities. Each lesson has independent slider controls, an SVG chart, a numerical example, expandable notation and derivation, source and reference links, and a connection to the simulator. The lesson selector allows direct navigation; Previous and Next provide a sequential route. Lesson settings remain in memory while navigating, but are independent of the financial forecast.
+
+`src/learning.ts` contains elementary pure functions; `src/lessons.ts` defines lesson content and numerical examples, reusing the existing financial functions; `src/learn-ui.ts` renders one lesson at a time. No runtime dependencies. The technical Mathematics tab remains a separate reference, with six foundational equations added (41 entries overall).

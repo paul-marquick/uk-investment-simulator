@@ -1,13 +1,13 @@
 {
   "name": "uk-investment-simulator",
-  "version": "0.4.1",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "tsc src/simulator.ts src/allocation.ts --target ES2022 --module ES2022 --strict --outDir .test-build && node --test tests/*.test.mjs"
+    "test": "tsc src/simulator.ts src/allocation.ts src/examples.ts src/drawdown.ts src/mathematics.ts src/learning.ts src/lessons.ts --target ES2022 --module ES2022 --strict --outDir .test-build && node --test tests/*.test.mjs"
   },
   "devDependencies": {
     "typescript": "~5.8.3",
