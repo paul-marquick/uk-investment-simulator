@@ -239,7 +239,7 @@ function update(): void {
   renderEquations();
   render(true);
 }
-element('legend').innerHTML = wrappers.map(w => `<div class="allocation-item"><label><input type="checkbox" data-wrapper="${w.id}" checked><span class="dot" style="background:${seriesColor(w.id, w.color)}"></span>${w.name}</label><label for="amount-${w.id}" id="amount-label-${w.id}" class="allocation-value" hidden></label><input id="amount-${w.id}" data-amount="${w.id}" type="number" hidden><progress class="allocation-share" id="share-${w.id}" max="1" value="0" style="--account-color:${seriesColor(w.id, w.color)}" hidden></progress><span class="allocation-value" id="allocation-${w.id}" hidden></span></div>`).join('');
+element('legend').innerHTML = wrappers.map(w => `<div class="allocation-item"><label><input class="form-check-input" type="checkbox" data-wrapper="${w.id}" checked><span class="dot" style="background:${seriesColor(w.id, w.color)}"></span>${w.name}</label><label for="amount-${w.id}" id="amount-label-${w.id}" class="allocation-value" hidden></label><input id="amount-${w.id}" data-amount="${w.id}" type="number" hidden><progress class="allocation-share" id="share-${w.id}" max="1" value="0" style="--account-color:${seriesColor(w.id, w.color)}" hidden></progress><span class="allocation-value" id="allocation-${w.id}" hidden></span></div>`).join('');
 function allocationChanged(): void {
   calculate();
   refreshAllocation();

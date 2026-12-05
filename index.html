@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./src/style.css">
 </head>
 <body>
-  <main class="container py-3 py-md-4">
+  <main class="container app-shell py-3 py-md-4">
     <header>
       <div class="header-title">
         <h1>UK Investment Simulator</h1>
@@ -17,7 +17,7 @@
       </div>
       <p>Explore how contributions, compounding and UK tax wrappers interact. An educational model, not financial advice.</p>
     </header>
-    <nav class="tabs nav nav-pills gap-2" role="tablist" aria-label="Page sections">
+    <nav class="tabs nav nav-pills" role="tablist" aria-label="Page sections">
       <button class="nav-link" id="learn-tab" type="button" role="tab" aria-selected="true" aria-controls="learn-panel">Learn</button>
       <button class="nav-link" id="simulator-tab" type="button" role="tab" aria-selected="false" aria-controls="simulator-panel" tabindex="-1">Accumulation</button>
       <button class="nav-link" id="drawdown-tab" type="button" role="tab" aria-selected="false" aria-controls="drawdown-panel" tabindex="-1">Drawdown</button>
@@ -79,6 +79,8 @@
           </select></label>
           <label id="total-control" hidden><input class="form-check-input" type="checkbox" id="show-total" checked> Total portfolio</label>
         </div>
+        <div class="forecast-layout">
+          <div class="forecast-controls">
         <div class="wrapper-controls">
           <button type="button" id="toggle-wrappers" class="icon-button" aria-label="Deselect all wrappers" title="Deselect all wrappers">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -90,10 +92,14 @@
         </div>
         <p class="muted" id="allocation-note"></p>
         <p id="budget-summary" class="budget-summary" hidden></p>
+          </div>
+          <div class="forecast-plot">
         <svg id="chart" viewBox="0 0 760 330" role="img" aria-label="Investment growth chart"></svg>
-        <p class="muted" id="chart-note">Click the chart or use the slider to inspect the forecast.</p>
+        <p class="muted" id="chart-note">Tap or click the chart, or use the slider to inspect the forecast.</p>
         <label class="year-control">Inspect forecast: <strong id="year-label"></strong><input class="form-range" id="year" type="range" min="0" max="47" value="47" step="1"></label>
-        <div class="table-wrap table-responsive"><table class="table align-middle">
+          </div>
+        </div>
+        <div class="table-wrap table-responsive" tabindex="0" role="region" aria-label="Accumulation results, scroll horizontally if needed"><table class="table align-middle">
           <thead><tr><th>Wrapper</th><th>Paid in</th><th>Bonus / relief</th><th>Balance</th><th>Accessible net*</th><th id="unused-heading">Unused budget</th></tr></thead>
           <tbody id="results"></tbody>
         </table></div>
@@ -142,7 +148,7 @@
         <p class="muted">Solid lines show balances; dashed and dotted lines show comparison or withdrawal amounts. All layers share the same pound scale; annual income is a flow, not an account balance.</p>
         <label class="year-control">Inspect forecast: <strong id="draw-year-label"></strong><input class="form-range" id="draw-year" type="range" min="0" max="30" value="30" step="1"></label>
         <p id="draw-summary" class="budget-summary"></p>
-        <div class="table-wrap table-responsive"><table class="table align-middle"><thead><tr><th>Wrapper</th><th>Remaining</th><th>Gross this year</th><th>Net this year</th><th>Depleted at age*</th></tr></thead><tbody id="draw-results"></tbody></table></div>
+        <div class="table-wrap table-responsive" tabindex="0" role="region" aria-label="Drawdown results, scroll horizontally if needed"><table class="table align-middle"><thead><tr><th>Wrapper</th><th>Remaining</th><th>Gross this year</th><th>Net this year</th><th>Depleted at age*</th></tr></thead><tbody id="draw-results"></tbody></table></div>
         <p class="muted">* First projected year-end with less than one penny remaining, if reached. JISA uses the child’s age. <br>Tax is illustrative: flat pension tax on taxable receipts, phased 25% tax-free payments capped by remaining allowance, pro-rata GIA cost basis and one annual CGT exemption, LISA charge before age 60. No actual tax-band calculation, annuity pricing or first-home exception. Child-owned capital is omitted from adult drawdown by default; enable it only to explore a combined household scenario.</p>
       </section>
     </div>
@@ -155,7 +161,7 @@
       <section aria-labelledby="wrappers-heading">
         <h2 id="wrappers-heading">Investment wrappers</h2>
         <p>UK tax year 2026/27 (6 April 2026 – 5 April 2027). An investment wrapper is an account with particular tax and access rules, rather than an investment itself.</p>
-        <div class="table-wrap table-responsive reference-table"><table class="table align-middle">
+        <div class="table-wrap table-responsive reference-table" tabindex="0" role="region" aria-label="Investment wrapper rules, scroll horizontally if needed"><table class="table align-middle">
           <thead><tr><th scope="col">Wrapper</th><th scope="col">Annual allowance (2026/27)</th><th scope="col">Tax treatment / benefit</th><th scope="col">Access</th></tr></thead>
           <tbody>
             <tr><td><strong>GIA</strong><br>General Investment Account</td><td>No statutory contribution cap</td><td>Dividends and realised gains may be taxable.</td><td>Normally accessible at any time, subject to provider terms.</td></tr>
@@ -196,7 +202,7 @@
       </section>
     </div>
     <footer>
-      UK Investment Simulator · v0.6.2 ·
+      UK Investment Simulator · v0.6.3 ·
       <a href="https://github.com/paul-marquick/uk-investment-simulator" target="_blank" rel="noopener noreferrer">GitHub</a>
     </footer>
   </main>

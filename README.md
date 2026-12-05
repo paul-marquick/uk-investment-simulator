@@ -87,3 +87,7 @@ In repository Settings → Pages, choose GitHub Actions as the source. Push to `
 ## Mobile layout (v0.6.2)
 
 Bootstrap 5.3 provides the responsive form grid and base component styles. The existing theme picker sets both the application and Bootstrap colour mode. Charts use compact SVG coordinates on phones; tables scroll within their own containers. No Bootstrap JavaScript is required. If the CDN is unavailable, the application calculations and custom styles remain available.
+
+## Responsive refinement (v0.6.3)
+
+Desktop forecasts place the account controls beside the chart. Narrow layouts stack them, use compact two-column input grids (one column on very narrow phones), full-width sliders and scrollable result tables with a sticky account column. The five tabs and theme remain available at every screen size. No financial model changes.

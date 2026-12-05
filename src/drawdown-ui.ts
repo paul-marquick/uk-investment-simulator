@@ -26,8 +26,8 @@ let accumulation: Inputs = defaults, sourceSeries: Series | undefined, shared = 
 let points: DrawdownPoint[] = [], baseline: DrawdownPoint[] = [], config: DrawdownInputs | undefined;
 const weights = amounts(() => 50), priorities = amounts(id => wrappers.findIndex(w => w.id === id)+1), custom = amounts(() => 100);
 const enabled = new Set<Wrapper>(wrappers.map(w=>w.id));
-get('manual-balances').innerHTML = wrappers.map(w=>`<label>${w.name} (£)<input name="opening-${w.id}" type="number" min="0" max="100000000" step="any" value="${w.id==='isa'?250000:0}" required></label>`).join('');
-get('draw-accounts').innerHTML = wrappers.map(w=>`<div class="allocation-item"><label><input type="checkbox" data-draw-wrapper="${w.id}" checked><span class="dot" style="background:${seriesColor(w.id, w.color)}"></span>${w.name}</label><span class="allocation-value" id="draw-value-${w.id}"></span><input data-draw-allocation="${w.id}" id="draw-amount-${w.id}" type="range" aria-label="${w.name} withdrawal allocation"></div>`).join('');
+get('manual-balances').innerHTML = wrappers.map(w=>`<label>${w.name} (£)<input class="form-control" name="opening-${w.id}" type="number" min="0" max="100000000" step="any" value="${w.id==='isa'?250000:0}" required></label>`).join('');
+get('draw-accounts').innerHTML = wrappers.map(w=>`<div class="allocation-item"><label><input class="form-check-input" type="checkbox" data-draw-wrapper="${w.id}" checked><span class="dot" style="background:${seriesColor(w.id, w.color)}"></span>${w.name}</label><span class="allocation-value" id="draw-value-${w.id}"></span><input data-draw-allocation="${w.id}" id="draw-amount-${w.id}" type="range" aria-label="${w.name} withdrawal allocation"></div>`).join('');
 const num = (name: string) => Number(field(name).value);
 function configureControls(): void {
   const strategy = field('strategy').value;
