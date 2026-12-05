@@ -34,6 +34,7 @@ export function initLearn(sourceLink: (name: string) => string): void {
       const display = c.values.length<=8 ? c.values.map(format).join(', ') : `${c.values.slice(0,5).map(format).join(', ')}, …, ${format(c.values[c.values.length-1])}`;
       return `<div class="lesson-result"><strong><span class="dot" style="background:${colours[j]}"></span>${c.name}</strong><span>${display}</span></div>`;
     }).join('');
+    content.querySelector('#lesson-given')!.textContent=lesson.given(values[index]);
     content.querySelector('#lesson-calculation')!.textContent=example.calculation;
     content.querySelector('#lesson-takeaway')!.textContent=example.takeaway;
     content.querySelector('#lesson-steps')!.textContent=example.steps?.join(' · ')??'';
@@ -49,7 +50,7 @@ export function initLearn(sourceLink: (name: string) => string): void {
     content.innerHTML=`<h2 id="lesson-title" tabindex="-1">${index+1}. ${lesson.title}</h2><p>${lesson.intuition}</p>
       <div class="lesson-demo"><h3>Try it yourself</h3><p class="muted">${lesson.question}</p>
       <div class="lesson-controls">${lesson.controls.map((c,i)=>`<label><span>${c.label}</span><output id="lesson-value-${i}">${c.suffix==='£'?'£':''}${values[index][i]}${c.suffix==='%'?'%':''}</output><input class="form-range" type="range" data-control="${i}" min="${c.min}" max="${c.max}" step="${c.step}" value="${values[index][i]}"></label>`).join('')}</div>
-      <svg viewBox="0 0 740 260" role="img" aria-label="${lesson.title}: chart. Numerical values are listed below."></svg><div id="lesson-results"></div><p id="lesson-steps"></p><p><strong>Worked example:</strong> <span id="lesson-calculation"></span></p><p><strong>What to notice:</strong> <span id="lesson-takeaway"></span></p><button type="button" id="lesson-reset">Reset example</button></div>
+      <svg viewBox="0 0 740 260" role="img" aria-label="${lesson.title}: chart. Numerical values are listed below."></svg><div id="lesson-results"></div><p id="lesson-steps"></p><p><strong>Worked example</strong></p><p class="example-given"><strong>Given:</strong> <span id="lesson-given"></span></p><p id="lesson-calculation"></p><p><strong>What to notice:</strong> <span id="lesson-takeaway"></span></p><button type="button" id="lesson-reset">Reset example</button></div>
       <details class="lesson-maths"><summary>Show the mathematics and TypeScript</summary><code>${lesson.equation}</code><p><strong>Symbols:</strong> ${lesson.variables}</p><p><strong>Why it works:</strong> ${lesson.derivation}</p><p><strong>Source:</strong> ${lesson.functions.map(name=>link(sourceLink(name),`${name}()`)).join(' · ')}</p><p><strong>Further reading:</strong> ${link(lesson.reference[1],lesson.reference[0])}${extra}</p></details>
       <h3>Where this is used</h3><p>${lesson.application}</p><button type="button" id="lesson-application">Explore in ${lesson.tab==='simulator'?'Accumulation':lesson.tab==='information'?'Investment Wrappers':'Drawdown'} →</button>`;
     renderExample();

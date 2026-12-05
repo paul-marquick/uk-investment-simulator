@@ -99,3 +99,7 @@ Three icon buttons in the header select system, light or dark. Each has an acces
 ## Interface refinement (v0.6.5)
 
 The Learn panel aligns with the header. Action buttons have restrained blue outlines, reset buttons use muted red, and the theme selector is a compact icon-only dropdown. Keyboard and outside-click dismissal are supported. No financial changes.
+
+## Worked example inputs (v0.6.6)
+
+Every mathematical example declares its input values before the calculation, using the symbols in the corresponding equation. Guided lessons and accumulation examples update the assignments with the live controls. The drawdown summary has a small gap above the results table.

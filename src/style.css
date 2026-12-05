@@ -332,3 +332,7 @@ footer { border-top: 1px solid var(--border); padding-top: 16px; }
 }
 button[type="reset"], #lesson-reset { color: var(--reset-ink); border-color: var(--reset-border); }
 button[type="reset"]:hover, #lesson-reset:hover { background: var(--reset-tint); }
+
+/* Keep example inputs with the calculation, and separate drawdown results. */
+.example-given { background: var(--surface); border-left: 3px solid var(--accent); padding: 8px 10px; border-radius: 3px; overflow-wrap: anywhere; }
+#draw-summary { margin-bottom: 12px; }

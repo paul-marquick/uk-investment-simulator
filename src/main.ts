@@ -153,6 +153,9 @@ function renderExamples(year: number): void {
   for (const output of document.querySelectorAll<HTMLElement>('[data-example]')) {
     output.textContent = examples[output.dataset.example!].calculation;
   }
+  for (const output of document.querySelectorAll<HTMLElement>('[data-example-given]')) {
+    output.textContent = examples[output.dataset.exampleGiven!].given;
+  }
 }
 function renderEquations(): void {
   const rate = monthlyRate(inputs.annualReturn, inputs.fee);
@@ -202,13 +205,13 @@ function renderEquations(): void {
   element('equations').innerHTML = blocks.map(({title, equations, note}) =>
     `<div><h3>${title}</h3><p>${note}</p>${equations.map(([name, equation]) => equationEntry(name,equation,examples[name],open.has(name),true)).join('')}</div>`).join('');
 }
-function equationEntry(name: string, equation: string, example: {url:string;reference:string;calculation:string}, open: boolean, accumulation: boolean): string {
+function equationEntry(name: string, equation: string, example: {url:string;reference:string;calculation:string;given:string}, open: boolean, accumulation: boolean): string {
   const [title, discipline, rationale] = concepts[name];
   return `<details class="math-entry equation" data-function="${name}" ${open?'open':''}><summary>${title}</summary>
     <p class="muted">${discipline}</p><code>${equation}</code><p><strong>Variables:</strong> ${variables[name]}</p><p><strong>Derivation / model:</strong> ${rationale}</p>
     <div class="equation-links"><a class="function-name" href="${sourceLink(name)}" target="_blank" rel="noopener noreferrer">${name}()</a>
     <a class="reference-link" href="${example.url}" target="_blank" rel="noopener noreferrer">Reference: ${example.reference}</a></div>
-    <p><strong>Worked example</strong></p><p ${accumulation?`data-example="${name}"`:''}>${example.calculation}</p></details>`;
+    <p><strong>Worked example</strong></p><p class="example-given"><strong>Given:</strong> <span ${accumulation?`data-example-given="${name}"`: ''}>${example.given}</span></p><p ${accumulation?`data-example="${name}"`:''}>${example.calculation}</p></details>`;
 }
 function renderFoundations(): void {
   element('foundation-equations').innerHTML = '<h3>Foundational mathematics</h3><p>Start with the Learn tab for a step-by-step introduction.</p>' + Object.entries(foundationExamples()).map(([name,example])=>equationEntry(name,example.equation,example,false,false)).join('');

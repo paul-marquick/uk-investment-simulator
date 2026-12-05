@@ -20,7 +20,7 @@ test('finite sums, including empty and constant series',()=>{
 });
 test('percentage, simple interest and compound interest',()=>{
   const examples=foundationExamples(); assert.equal(Object.keys(examples).length,6);
-  for(const [name,ex] of Object.entries(examples)){assert.equal(typeof learning[name],'function');assert.ok(ex.equation&&ex.url&&ex.calculation&&concepts[name]?.every(Boolean)&&variables[name]);}
+  for(const [name,ex] of Object.entries(examples)){assert.equal(typeof learning[name],'function');assert.ok(ex.equation&&ex.url&&ex.calculation&&ex.given&&concepts[name]?.every(Boolean)&&variables[name]);}
   assert.equal(percentageOf(80,25),20); assert.equal(simpleInterest(100,.1,10),200);
   near(futureValue(100,0,.1,10),259.37424601); near(futureValue(100,0,monthlyRate(.12),12),112);
 });
@@ -29,6 +29,7 @@ test('all 14 lessons have finite examples at default and boundary controls',()=>
   for(const lesson of lessons) for(const kind of ['value','min','max']) {
     const example=lesson.example(lesson.controls.map(c=>c[kind]));
     assert.ok(example.calculation && example.takeaway && lesson.functions.length);
+    assert.ok(lesson.given(lesson.controls.map(c=>c[kind])).includes(' = '),lesson.title);
     for(const curve of example.curves) assert.ok(curve.values.length>1 && curve.values.every(v=>Number.isFinite(v)&&v>=-1e-9),lesson.title);
   }
 });
