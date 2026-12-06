@@ -1,7 +1,8 @@
 import { lessons } from './lessons';
+import { concepts } from './mathematics';
 
 // Only the active lesson is rendered. Keep each lesson's slider values in memory.
-export function initLearn(sourceLink: (name: string) => string): void {
+export function initLearn(sourceLink: (name: string) => string, openEquation: (name: string) => void): (lessonIndex: number) => void {
   const root = document.getElementById('learn-panel')!;
   const picker = root.querySelector<HTMLSelectElement>('#lesson-picker')!;
   const previous = root.querySelector<HTMLButtonElement>('#lesson-previous')!;
@@ -51,6 +52,7 @@ export function initLearn(sourceLink: (name: string) => string): void {
       <div class="lesson-demo"><h3>Try it yourself</h3><p class="muted">${lesson.question}</p>
       <div class="lesson-controls">${lesson.controls.map((c,i)=>`<label><span>${c.label}</span><output id="lesson-value-${i}">${c.suffix==='£'?'£':''}${values[index][i]}${c.suffix==='%'?'%':''}</output><input class="form-range" type="range" data-control="${i}" min="${c.min}" max="${c.max}" step="${c.step}" value="${values[index][i]}"></label>`).join('')}</div>
       <svg viewBox="0 0 740 260" role="img" aria-label="${lesson.title}: chart. Numerical values are listed below."></svg><div id="lesson-results"></div><p id="lesson-steps"></p><p><strong>Worked example</strong></p><p class="example-given"><strong>Given:</strong> <span id="lesson-given"></span></p><p id="lesson-calculation"></p><p><strong>What to notice:</strong> <span id="lesson-takeaway"></span></p><button type="button" id="lesson-reset">Reset example</button></div>
+      <p class="related-links"><strong>Related mathematics:</strong> ${lesson.functions.map(name=>`<a href="#math-${name}" data-math-link="${name}">${concepts[name][0]}</a>`).join(' · ')}</p>
       <details class="lesson-maths"><summary>Show the mathematics and TypeScript</summary><code>${lesson.equation}</code><p><strong>Symbols:</strong> ${lesson.variables}</p><p><strong>Why it works:</strong> ${lesson.derivation}</p><p><strong>Source:</strong> ${lesson.functions.map(name=>link(sourceLink(name),`${name}()`)).join(' · ')}</p><p><strong>Further reading:</strong> ${link(lesson.reference[1],lesson.reference[0])}${extra}</p></details>
       <h3>Where this is used</h3><p>${lesson.application}</p><button type="button" id="lesson-application">Explore in ${lesson.tab==='simulator'?'Accumulation':lesson.tab==='information'?'Investment Wrappers':'Drawdown'} →</button>`;
     renderExample();
@@ -62,6 +64,12 @@ export function initLearn(sourceLink: (name: string) => string): void {
     const button=document.getElementById(`${tab}-tab`) as HTMLButtonElement;
     button.click(); button.focus();
   }
+  content.addEventListener('click', event => {
+    const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[data-math-link]');
+    if (!link) return;
+    event.preventDefault();
+    openEquation(link.dataset.mathLink!);
+  });
   content.addEventListener('input', event=>{
     const input=event.target as HTMLInputElement;
     if(input.dataset.control===undefined)return;
@@ -75,4 +83,15 @@ export function initLearn(sourceLink: (name: string) => string): void {
   next.addEventListener('click',()=>{ if(index<lessons.length-1){ index++; showLesson(true); } else openTab('simulator'); });
   compact.addEventListener('change', renderExample);
   showLesson();
+  return (lessonIndex: number) => {
+    if (!lessons[lessonIndex]) return;
+    openTab('learn');
+    if (index !== lessonIndex) {
+      index = lessonIndex;
+      showLesson();
+    }
+    const heading = content.querySelector<HTMLElement>('#lesson-title')!;
+    heading.focus({preventScroll: true});
+    heading.scrollIntoView({block: 'start'});
+  };
 }

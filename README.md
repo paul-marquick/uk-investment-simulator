@@ -107,3 +107,7 @@ Every mathematical example declares its input values before the calculation, usi
 ## Conventional mathematical notation (v0.6.7)
 
 Arithmetic and geometric progressions use term numbers starting at one: aₙ = a₁ + (n − 1)d and aₙ = a₁ × q^(n − 1). The matching learning functions take the term number, not elapsed steps. Financial time still starts at zero elapsed periods; all financial results are unchanged.
+
+## Related mathematics (v0.6.8)
+
+Each guided lesson links to its related equations by mathematical name. Selecting a link opens the Mathematics tab, expands the equation and scrolls to it. Linked equations link back to every relevant lesson; slider settings are retained while navigating. Source and external reference links remain separate.

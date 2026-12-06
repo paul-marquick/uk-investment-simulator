@@ -50,3 +50,9 @@ test('sequence term numbers start at one',()=>{
   assert.match(lessons[1].given([1,1,2]),/n = 6/);
   assert.deepEqual(lessons[1].example([1,1,2]).curves[1].values,[1,2,4,8,16,32]);
 });
+
+test('every lesson function has a named mathematics reference',()=>{
+  for(const lesson of lessons) for(const name of lesson.functions) {
+    assert.ok(concepts[name]?.[0] && variables[name], `${lesson.title}: ${name}`);
+  }
+});

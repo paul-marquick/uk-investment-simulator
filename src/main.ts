@@ -1,5 +1,6 @@
 import './theme';
 import { initLearn } from './learn-ui';
+import { lessons } from './lessons';
 import learningSource from './learning.ts?raw';
 import { defaults, eligible, forecast, monthlyRate, realValue, pensionContribution, lisaContribution, wrappers, type Inputs, type Wrapper, type Point } from './simulator';
 import { drawChart, chartYearAt, seriesColor, type Series, type SeriesId } from './chart';
@@ -207,11 +208,12 @@ function renderEquations(): void {
 }
 function equationEntry(name: string, equation: string, example: {url:string;reference:string;calculation:string;given:string}, open: boolean, accumulation: boolean): string {
   const [title, discipline, rationale] = concepts[name];
-  return `<details class="math-entry equation" data-function="${name}" ${open?'open':''}><summary>${title}</summary>
+  const related = lessons.map((lesson, i) => ({lesson, i})).filter(({lesson}) => lesson.functions.includes(name));
+  return `<details id="math-${name}" class="math-entry equation" data-function="${name}" ${open?'open':''}><summary>${title}</summary>
     <p class="muted">${discipline}</p><code>${equation}</code><p><strong>Variables:</strong> ${variables[name]}</p><p><strong>Derivation / model:</strong> ${rationale}</p>
     <div class="equation-links"><a class="function-name" href="${sourceLink(name)}" target="_blank" rel="noopener noreferrer">${name}()</a>
     <a class="reference-link" href="${example.url}" target="_blank" rel="noopener noreferrer">Reference: ${example.reference}</a></div>
-    <p><strong>Worked example</strong></p><p class="example-given"><strong>Given:</strong> <span ${accumulation?`data-example-given="${name}"`: ''}>${example.given}</span></p><p ${accumulation?`data-example="${name}"`:''}>${example.calculation}</p></details>`;
+    <p><strong>Worked example</strong></p><p class="example-given"><strong>Given:</strong> <span ${accumulation?`data-example-given="${name}"`: ''}>${example.given}</span></p><p ${accumulation?`data-example="${name}"`:''}>${example.calculation}</p>${related.length ? `<p class="related-links"><strong>Learn:</strong> ${related.map(({lesson, i}) => `<a href="#lesson-title" data-lesson-link="${i}">${i+1}. ${lesson.title}</a>`).join(' · ')}</p>` : ''}</details>`;
 }
 function renderFoundations(): void {
   element('foundation-equations').innerHTML = '<h3>Foundational mathematics</h3><p>Start with the Learn tab for a step-by-step introduction.</p>' + Object.entries(foundationExamples()).map(([name,example])=>equationEntry(name,example.equation,example,false,false)).join('');
@@ -320,6 +322,20 @@ chart.addEventListener('click', event => {
 real.addEventListener('change', () => render(true));
 net.addEventListener('change', () => render(true));
 element('replay').addEventListener('click', () => render(true));
-initLearn(sourceLink);
+function openEquation(name: string): void {
+  const entry = document.getElementById(`math-${name}`) as HTMLDetailsElement | null;
+  if (!entry) return;
+  selectTab(element<HTMLButtonElement>('mathematics-tab'));
+  entry.open = true;
+  entry.querySelector('summary')?.focus({preventScroll: true});
+  entry.scrollIntoView({block: 'start'});
+}
+const openLesson = initLearn(sourceLink, openEquation);
+element('mathematics-panel').addEventListener('click', event => {
+  const link = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[data-lesson-link]');
+  if (!link) return;
+  event.preventDefault();
+  openLesson(Number(link.dataset.lessonLink));
+});
 renderFoundations();
 update();

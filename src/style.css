@@ -336,3 +336,8 @@ button[type="reset"]:hover, #lesson-reset:hover { background: var(--reset-tint);
 /* Keep example inputs with the calculation, and separate drawdown results. */
 .example-given { background: var(--surface); border-left: 3px solid var(--accent); padding: 8px 10px; border-radius: 3px; overflow-wrap: anywhere; }
 #draw-summary { margin-bottom: 12px; }
+
+/* Links between guided lessons and the technical reference. */
+.related-links { font-size: .9rem; overflow-wrap: anywhere; }
+.related-links a { display: inline; text-underline-offset: 3px; }
+.math-entry, #lesson-title { scroll-margin-top: 16px; }
