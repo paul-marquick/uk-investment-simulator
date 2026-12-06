@@ -20,6 +20,7 @@ test('examples handle zero growth and update when assumptions change', () => {
   const examples = workedExamples({...defaults, annualReturn: 0, fee: 0, monthly: 100}, 1);
   assert.match(examples.futureValue.calculation, /£1,200\.00/);
   assert.match(examples.pensionContribution.calculation, /£125\.00/);
-  assert.match(examples.weightedAllocation.calculation, /GIA £25\.00, ISA £75\.00/);
-  assert.match(examples.redistribute.calculation, /GIA £10\.00, ISA £70\.00/);
+  assert.match(examples.weightedAllocation.calculation, /^C_GIA = [^\n]+ = £25\.00\nC_ISA = [^\n]+ = £75\.00$/);
+  assert.match(examples.redistribute.calculation, /^C_GIA = £10\.00$/m);
+  assert.match(examples.redistribute.calculation, /^C_ISA = 60 \+ min\(10, 100 − 60\) = £70\.00 after redistribution$/m);
 });
