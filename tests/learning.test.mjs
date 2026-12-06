@@ -56,3 +56,15 @@ test('every lesson function has a named mathematics reference',()=>{
     assert.ok(concepts[name]?.[0] && variables[name], `${lesson.title}: ${name}`);
   }
 });
+
+test('worked substitutions show the result symbol on the left',()=>{
+  const ex = foundationExamples();
+  for(const [name, symbol] of Object.entries({arithmeticProgression:'a₆',geometricProgression:'a₆',arithmeticSeries:'S₆',geometricSeries:'S₆',percentageOf:'Part',simpleInterest:'B'})) {
+    assert.ok(ex[name].calculation.startsWith(symbol + ' = '),name);
+  }
+  for(const lesson of lessons) for(const kind of ['value','min','max']) {
+    const calculation=lesson.example(lesson.controls.map(c=>c[kind])).calculation;
+    assert.ok(calculation.includes(' = '),lesson.title);
+    assert.ok(!/NaN|Infinity/.test(calculation),lesson.title);
+  }
+});

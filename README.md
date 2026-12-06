@@ -111,3 +111,7 @@ Arithmetic and geometric progressions use term numbers starting at one: aₙ = a
 ## Related mathematics (v0.6.8)
 
 Each guided lesson links to its related equations by mathematical name. Selecting a link opens the Mathematics tab, expands the equation and scrolls to it. Linked equations link back to every relevant lesson; slider settings are retained while navigating. Source and external reference links remain separate.
+
+## Worked substitutions (v0.6.9)
+
+All 41 mathematics examples and 14 guided lessons use formula-first substitutions, retaining the result symbol on the left. Multi-step allocations and tax examples show the individual calculations on separate lines. The mathematical functions and financial assumptions are unchanged.

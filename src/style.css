@@ -341,3 +341,6 @@ button[type="reset"]:hover, #lesson-reset:hover { background: var(--reset-tint);
 .related-links { font-size: .9rem; overflow-wrap: anywhere; }
 .related-links a { display: inline; text-underline-offset: 3px; }
 .math-entry, #lesson-title { scroll-margin-top: 16px; }
+
+/* Worked substitutions follow the formula, one calculation per line. */
+.example-calculation, #lesson-calculation { white-space: pre-line; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; line-height: 1.7; }
