@@ -349,3 +349,17 @@ button[type="reset"]:hover, #lesson-reset:hover { background: var(--reset-tint);
 #equations code, .math-entry code, .lesson-maths code, #lesson-calculation {
   display: block; white-space: pre-line; overflow-wrap: anywhere; font-family: var(--bs-font-monospace, monospace); font-size: .88rem; line-height: 1.7; font-variant-numeric: tabular-nums;
 }
+
+/* Introductory notation reference, using the same equation styling and theme. */
+#algebra-notation { margin: 22px 0; }
+#algebra-notation h3 { font-size: 1rem; }
+.notation-topic { padding: 12px 0; border-bottom: 1px solid var(--grid); }
+.notation-topic:last-child { border-bottom: 0; }
+.notation-topic h5 { font-size: .95rem; margin: 0 0 8px; font-weight: 600; }
+.notation-topic code { color: var(--text); }
+.symbol-glossary { display: grid; grid-template-columns: minmax(90px, 150px) minmax(0, 1fr); gap: 8px 16px; margin: 12px 0; font-size: .88rem; }
+.symbol-glossary dt, .symbol-glossary dd { margin: 0; padding: 6px 0; border-bottom: 1px solid var(--grid); overflow-wrap: anywhere; }
+.symbol-glossary dt { font-family: var(--bs-font-monospace, monospace); color: var(--link); }
+@media (max-width: 575.98px) {
+  .symbol-glossary { grid-template-columns: minmax(70px, 1fr) minmax(0, 2fr); gap: 4px 10px; }
+}

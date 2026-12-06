@@ -115,3 +115,7 @@ Each guided lesson links to its related equations by mathematical name. Selectin
 ## Worked substitutions (v0.6.9)
 
 All 41 mathematics examples and 14 guided lessons use formula-first substitutions, retaining the result symbol on the left. Multi-step allocations and tax examples show the individual calculations on separate lines. The mathematical functions and financial assumptions are unchanged.
+
+## Algebra and notation (v0.6.10)
+
+The Mathematics tab begins with three expandable introductory references: basic algebra, mathematical notation and common mathematical and financial symbols. They explain the notation used by the simulator, including term numbering, Sₙ and summation, powers, roots, substitution, BODMAS, inequalities, functions and context-dependent symbol names. Small worked examples and Wikipedia links are included. These are explanatory references, not new financial calculation functions.

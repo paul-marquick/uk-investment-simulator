@@ -161,6 +161,218 @@
     </div>
     <div id="mathematics-panel" role="tabpanel" aria-labelledby="mathematics-tab" hidden>
       <section><h2>Mathematics</h2><p>Explore the mathematical concepts behind the model. Expand an equation for its variables, derivation or modelling rationale, live worked example, and assumptions. Each function links to its implementation and a relevant reference.</p>
+        <div id="algebra-notation" aria-labelledby="algebra-heading">
+          <h3 id="algebra-heading">Algebra and mathematical notation</h3>
+          <p>New to the mathematics? Start here. These three expandable sections explain the language used in the equations below, from basic arithmetic to the symbols used in finance.</p>
+          <p class="reference-link"><a href="https://en.wikipedia.org/wiki/Algebra" target="_blank" rel="noopener noreferrer">Algebra</a> · <a href="https://en.wikipedia.org/wiki/Elementary_algebra" target="_blank" rel="noopener noreferrer">Elementary algebra</a> · <a href="https://en.wikipedia.org/wiki/Mathematical_notation" target="_blank" rel="noopener noreferrer">Mathematical notation</a></p>
+          <details class="math-entry notation-entry" id="basic-algebra">
+            <summary>Basic algebra</summary>
+            <div class="notation-topic">
+              <h5>Variables, constants and coefficients</h5>
+              <p>A variable is a letter representing a quantity that may change or is unknown. A constant has a fixed value in the calculation; a coefficient multiplies a variable.</p>
+              <code>y = 2x + 3</code>
+              <p><strong>Given:</strong> x = 5; coefficient = 2; constant = 3</p>
+              <code class="example-calculation">y = 2 × 5 + 3 = 13</code>
+              <p class="reference-link"><a href="https://en.wikipedia.org/wiki/Variable_(mathematics)" target="_blank" rel="noopener noreferrer">Further reading ↗</a></p>
+            </div>
+            <div class="notation-topic">
+              <h5>Expressions and equations</h5>
+              <p>An expression represents a quantity, such as 2x + 3. An equation states that two expressions are equal. The equals sign does not mean “next step” unless the two sides have the same value.</p>
+              <code>2x + 3 = 13</code>
+              <p><strong>Given:</strong> x = 5</p>
+              <code class="example-calculation">2 × 5 + 3 = 13</code>
+              <p class="reference-link"><a href="https://en.wikipedia.org/wiki/Equation" target="_blank" rel="noopener noreferrer">Further reading ↗</a></p>
+            </div>
+            <div class="notation-topic">
+              <h5>The four arithmetic operations</h5>
+              <p>Addition combines amounts, subtraction finds a difference, multiplication scales a quantity and division splits it into equal parts.</p>
+              <code>T = a + b; D = a − b; M = a × b; Q = a / b</code>
+              <p><strong>Given:</strong> a = 12; b = 3</p>
+              <code class="example-calculation">T = 12 + 3 = 15
+D = 12 − 3 = 9
+M = 12 × 3 = 36
+Q = 12 / 3 = 4</code>
+              <p class="reference-link"><a href="https://en.wikipedia.org/wiki/Arithmetic" target="_blank" rel="noopener noreferrer">Further reading ↗</a></p>
+            </div>
+            <div class="notation-topic">
+              <h5>Implied multiplication and brackets</h5>
+              <p>When letters or brackets are next to each other, multiplication is implied. Brackets group terms. A fraction bar groups its entire numerator and denominator.</p>
+              <code>B = P(1 + r)</code>
+              <p><strong>Given:</strong> P = 100; r = 0.10</p>
+              <code class="example-calculation">B = 100 × (1 + 0.10) = 110</code>
+              <p class="reference-link"><a href="https://en.wikipedia.org/wiki/Multiplication" target="_blank" rel="noopener noreferrer">Further reading ↗</a></p>
+            </div>
+            <div class="notation-topic">
+              <h5>Order of operations (BODMAS)</h5>
+              <p>Evaluate brackets first, then orders (powers and roots), then division and multiplication from left to right, then addition and subtraction from left to right. Multiplication does not always come after division.</p>
+              <code>x = 2 + 3 × (4 + 1)²</code>
+              <p><strong>Given:</strong> All numbers are supplied in the expression.</p>
+              <code class="example-calculation">x = 2 + 3 × 5²
+x = 2 + 3 × 25
+x = 77</code>
+              <p class="reference-link"><a href="https://en.wikipedia.org/wiki/Order_of_operations" target="_blank" rel="noopener noreferrer">Further reading ↗</a></p>
+            </div>
+            <div class="notation-topic">
+              <h5>Substitution</h5>
+              <p>Replace each symbol with its declared value, keeping the same order and brackets. This is the method used in the worked examples throughout the simulator.</p>
+              <code>B = P(1 + nr)</code>
+              <p><strong>Given:</strong> P = £100; n = 10 years; r = 0.10 per year</p>
+              <code class="example-calculation">B = 100 × (1 + 10 × 0.10) = £200</code>
+              <p class="reference-link"><a href="https://en.wikipedia.org/wiki/Substitution_(algebra)" target="_blank" rel="noopener noreferrer">Further reading ↗</a></p>
+            </div>
+            <div class="notation-topic">
+              <h5>Rearranging equations</h5>
+              <p>Keep an equation balanced by applying the same valid operation to both sides. To make an unknown the subject, undo operations in reverse order.</p>
+              <code>B = P + C; therefore C = B − P</code>
+              <p><strong>Given:</strong> B = £150; P = £100</p>
+              <code class="example-calculation">C = 150 − 100 = £50</code>
+              <p class="reference-link"><a href="https://en.wikipedia.org/wiki/Elementary_algebra" target="_blank" rel="noopener noreferrer">Further reading ↗</a></p>
+            </div>
+            <div class="notation-topic">
+              <h5>Fractions, ratios and percentages</h5>
+              <p>A fraction a/b divides a by b, provided b is not zero. A ratio compares quantities. A percentage means per hundred; convert it to a decimal before using it as a growth or tax rate.</p>
+              <code>Part = V × p/100</code>
+              <p><strong>Given:</strong> V = £80; p = 25 (25%)</p>
+              <code class="example-calculation">Part = 80 × 25/100 = £20
+Decimal rate = 25/100 = 0.25</code>
+              <p class="reference-link"><a href="https://en.wikipedia.org/wiki/Percentage" target="_blank" rel="noopener noreferrer">Further reading ↗</a></p>
+            </div>
+            <div class="notation-topic">
+              <h5>Mathematical constants</h5>
+              <p>Some symbols have conventional fixed meanings: π is the ratio of a circle’s circumference to its diameter, and e is the base of the natural logarithm. Most letters in financial equations are locally defined variables, not universal constants.</p>
+              <code>Circumference = π × diameter</code>
+              <p><strong>Given:</strong> diameter = 2; π ≈ 3.14159265</p>
+              <code class="example-calculation">Circumference = π × 2 ≈ 6.28319</code>
+              <p class="reference-link"><a href="https://en.wikipedia.org/wiki/Mathematical_constant" target="_blank" rel="noopener noreferrer">Further reading ↗</a></p>
+            </div>
+          </details>
+          <details class="math-entry notation-entry" id="mathematical-notation">
+            <summary>Mathematical notation</summary>
+            <div class="notation-topic">
+              <h5>Subscripts (aₙ, a₁, Bₘ₊₁)</h5>
+              <p>A subscript is a label identifying a particular term, time or account. It is not multiplication. Sequence term numbers begin at 1; elapsed time may begin at zero because no time has yet passed.</p>
+              <code>aₙ = nth term; a₁ = first term</code>
+              <p><strong>Given:</strong> Sequence = 1, 2, 4, 8, 16, 32; n = 3</p>
+              <code class="example-calculation">a₃ = 4
+B₀ means the opening balance before any growth;
+B₁ means the balance after one period.</code>
+              <p class="reference-link"><a href="https://en.wikipedia.org/wiki/Subscript_and_superscript" target="_blank" rel="noopener noreferrer">Further reading ↗</a></p>
+            </div>
+            <div class="notation-topic">
+              <h5>Superscripts and powers (aⁿ, a^n)</h5>
+              <p>A superscript or caret indicates a power. For a positive integer n, multiply the base by itself n times. A nonzero base to the power zero is one. A negative power is a reciprocal.</p>
+              <code>y = aⁿ</code>
+              <p><strong>Given:</strong> a = 2; n = 3</p>
+              <code class="example-calculation">y = 2³ = 2 × 2 × 2 = 8
+2⁰ = 1; 2⁻³ = 1/8</code>
+              <p class="reference-link"><a href="https://en.wikipedia.org/wiki/Exponentiation" target="_blank" rel="noopener noreferrer">Further reading ↗</a></p>
+            </div>
+            <div class="notation-topic">
+              <h5>Roots and fractional powers (√, ⁿ√)</h5>
+              <p>An nth root reverses raising to the nth power. For positive x, the nth root is also x^(1/n). This is how an annual growth factor becomes an equivalent monthly growth factor.</p>
+              <code>y = x^(1/n)</code>
+              <p><strong>Given:</strong> x = 8; n = 3</p>
+              <code class="example-calculation">y = 8^(1/3) = 2</code>
+              <p class="reference-link"><a href="https://en.wikipedia.org/wiki/Nth_root" target="_blank" rel="noopener noreferrer">Further reading ↗</a></p>
+            </div>
+            <div class="notation-topic">
+              <h5>Sequences, terms and sums (aₙ, Sₙ)</h5>
+              <p>A sequence is an ordered list of terms. The nth term is aₙ; the sum of the first n terms is Sₙ (capital S). They are different quantities. Lowercase s elsewhere can mean something different.</p>
+              <code>Sₙ = a₁ + a₂ + … + aₙ</code>
+              <p><strong>Given:</strong> Sequence = 1, 2, 3, 4, 5, 6; n = 6</p>
+              <code class="example-calculation">a₆ = 6
+S₆ = 1 + 2 + 3 + 4 + 5 + 6 = 21</code>
+              <p class="reference-link"><a href="https://en.wikipedia.org/wiki/Series_(mathematics)" target="_blank" rel="noopener noreferrer">Further reading ↗</a></p>
+            </div>
+            <div class="notation-topic">
+              <h5>Summation (Σ)</h5>
+              <p>The Greek capital sigma is an instruction to add terms. The index identifies each term; the lower and upper limits specify where to begin and end, inclusive. The letter chosen for the index is arbitrary.</p>
+              <code>Sₙ = ∑ₖ₌₁ⁿ aₖ</code>
+              <p><strong>Given:</strong> aₖ = k; n = 6</p>
+              <code class="example-calculation">S₆ = ∑ₖ₌₁⁶ k = 1 + 2 + 3 + 4 + 5 + 6 = 21</code>
+              <p class="reference-link"><a href="https://en.wikipedia.org/wiki/Summation" target="_blank" rel="noopener noreferrer">Further reading ↗</a></p>
+            </div>
+            <div class="notation-topic">
+              <h5>Equality and approximation (=, ≈, ≠)</h5>
+              <p>= means exact equality, ≈ means approximately equal, and ≠ means not equal. Rounded currency amounts and decimal rates may differ slightly from their unrounded values.</p>
+              <code>x = 1/3</code>
+              <p><strong>Given:</strong> Divide one by three; round to three decimal places.</p>
+              <code class="example-calculation">x = 1/3 ≈ 0.333
+1/3 ≠ 0.333</code>
+              <p class="reference-link"><a href="https://en.wikipedia.org/wiki/Equality_(mathematics)" target="_blank" rel="noopener noreferrer">Further reading ↗</a></p>
+            </div>
+            <div class="notation-topic">
+              <h5>Inequalities (<, >, ≤, ≥)</h5>
+              <p>Less than, greater than, less than or equal to, and greater than or equal to compare amounts. In the simulator they express limits such as a contribution not exceeding an allowance.</p>
+              <code>C ≤ A</code>
+              <p><strong>Given:</strong> C = £80; A = £100</p>
+              <code class="example-calculation">80 ≤ 100 is true
+100 ≥ 80 is true
+80 > 100 is false</code>
+              <p class="reference-link"><a href="https://en.wikipedia.org/wiki/Inequality_(mathematics)" target="_blank" rel="noopener noreferrer">Further reading ↗</a></p>
+            </div>
+            <div class="notation-topic">
+              <h5>Minimum and maximum (min, max)</h5>
+              <p>min returns the smallest supplied value; max returns the largest. They implement contribution caps and prevent a balance becoming negative.</p>
+              <code>C = min(Budget, A); B = max(0, Balance)</code>
+              <p><strong>Given:</strong> Budget = £80; A = £50; Balance = −£10</p>
+              <code class="example-calculation">C = min(80, 50) = £50
+B = max(0, −10) = £0</code>
+              <p class="reference-link"><a href="https://en.wikipedia.org/wiki/Maxima_and_minima" target="_blank" rel="noopener noreferrer">Further reading ↗</a></p>
+            </div>
+            <div class="notation-topic">
+              <h5>Functions (f(x))</h5>
+              <p>A function takes inputs and returns an output. f(x) means the value of the function f at input x, not f multiplied by x. Many functions accept more than one input.</p>
+              <code>f(x) = 2x + 3</code>
+              <p><strong>Given:</strong> x = 5</p>
+              <code class="example-calculation">f(5) = 2 × 5 + 3 = 13</code>
+              <p class="reference-link"><a href="https://en.wikipedia.org/wiki/Function_(mathematics)" target="_blank" rel="noopener noreferrer">Further reading ↗</a></p>
+            </div>
+            <div class="notation-topic">
+              <h5>Piecewise functions and conditions</h5>
+              <p>Some equations use different rules in different circumstances. For example, a zero interest rate may need its own formula to avoid dividing by zero.</p>
+              <code>Net = 0.75B if age &lt; 60; otherwise Net = B</code>
+              <p><strong>Given:</strong> B = £1,000; compare ages 59 and 60 (ordinary non-qualifying LISA withdrawals)</p>
+              <code class="example-calculation">Net = 0.75 × 1000 = £750 (age 59)
+Net = 1000 = £1,000 (age 60)</code>
+              <p class="reference-link"><a href="https://en.wikipedia.org/wiki/Piecewise" target="_blank" rel="noopener noreferrer">Further reading ↗</a></p>
+            </div>
+            <div class="notation-topic">
+              <h5>Recurrence relations (Bₙ₊₁)</h5>
+              <p>A recurrence gives the next value using the current value. Starting from a known opening balance, repeat the same rule for each period. In finance, B₀ is the balance before the first period.</p>
+              <code>Bₙ₊₁ = Bₙ(1 + r) + C</code>
+              <p><strong>Given:</strong> B₀ = £100; r = 0.10 per period; C = £10 per period</p>
+              <code class="example-calculation">B₁ = 100 × (1 + 0.10) + 10 = £120
+B₂ = 120 × (1 + 0.10) + 10 = £142</code>
+              <p class="reference-link"><a href="https://en.wikipedia.org/wiki/Recurrence_relation" target="_blank" rel="noopener noreferrer">Further reading ↗</a></p>
+            </div>
+          </details>
+          <details class="math-entry notation-entry" id="financial-symbols">
+            <summary>Common mathematical and financial symbols</summary>
+            <p>Letters are conventions, not universal definitions. Uppercase and lowercase letters can mean different things. Always read the variables declared for the particular equation, and check whether its rate is annual or monthly, a decimal or a percentage.</p>
+            <dl class="symbol-glossary">
+              <dt>a₁, aₙ</dt><dd>First term; nth term of a sequence.</dd>
+              <dt>Sₙ, Σ</dt><dd>Sum of the first n terms; the summation operator.</dd>
+              <dt>n, N</dt><dd>Term number, count of terms or elapsed periods; sometimes number of selected accounts.</dd>
+              <dt>d, q</dt><dd>Common difference in an AP; common ratio in a GP. In custom allocation qⱼ instead denotes an account target.</dd>
+              <dt>k, j, m, y</dt><dd>Indices for a term, wrapper, month or elapsed year, depending on the equation.</dd>
+              <dt>P, B, FV</dt><dd>Opening principal, account balance and future value.</dd>
+              <dt>r, R</dt><dd>Periodic growth rate and annual return, respectively, when both are present. Some annual examples use r.</dd>
+              <dt>i, f, g</dt><dd>Inflation rate, fee rate and annual contribution growth rate.</dd>
+              <dt>C, M, W</dt><dd>Contribution or budget, monthly payment/equivalent, and withdrawal.</dd>
+              <dt>p, wⱼ, s</dt><dd>Percentage or fraction, account weight and proportional scaling factor.</dd>
+              <dt>A, u</dt><dd>Remaining allowance or account capacity; gross allowance units per pound of personal payment.</dd>
+              <dt>Dₘ, S</dt><dd>Monthly dividends and earlier cumulative dividends in the tax year (S here differs from Sₙ for a series).</dd>
+              <dt>T, t, tᴅ</dt><dd>Tax amount or charge; tax rate; dividend tax rate.</dd>
+              <dt>G, F, K</dt><dd>Growth or gross sale/payment, tax-free amount, and acquisition cost basis.</dd>
+              <dt>L, a, a*</dt><dd>Lump sum, current age, target age. In sequence notation a may instead represent a term.</dd>
+              <dt>V, Net, Basis</dt><dd>Quantity or real value, estimated accessible net amount, acquisition cost.</dd>
+              <dt>£, %, /, ×</dt><dd>Pounds sterling, percent, division and multiplication.</dd>
+              <dt>S (withdrawal shortfall)</dt><dd>Requested withdrawal minus actual withdrawal, floored at zero. S does not always mean a series sum.</dd>
+            </dl>
+            <p class="reference-link"><a href="https://en.wikipedia.org/wiki/Mathematical_notation" target="_blank" rel="noopener noreferrer">Mathematical notation</a> · <a href="https://en.wikipedia.org/wiki/List_of_mathematical_symbols_by_subject" target="_blank" rel="noopener noreferrer">List of mathematical symbols</a> · <a href="https://en.wikipedia.org/wiki/Financial_mathematics" target="_blank" rel="noopener noreferrer">Financial mathematics</a></p>
+          </details>
+        </div>
         <div id="foundation-equations"></div><div id="equations"></div><div id="draw-equations"></div>
       </section>
     </div>
@@ -209,7 +421,7 @@
       </section>
     </div>
     <footer>
-      UK Investment Simulator · v0.6.9 ·
+      UK Investment Simulator · v0.6.10 ·
       <a href="https://github.com/paul-marquick/uk-investment-simulator" target="_blank" rel="noopener noreferrer">GitHub</a>
     </footer>
   </main>
