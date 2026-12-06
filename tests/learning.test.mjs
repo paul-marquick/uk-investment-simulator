@@ -4,7 +4,7 @@ import { arithmeticProgression, geometricProgression, arithmeticSeries, geometri
 import * as learning from '../.test-build/learning.js';
 import { foundationExamples } from '../.test-build/examples.js';
 import { concepts, variables } from '../.test-build/mathematics.js';
-import { lessons } from '../.test-build/lessons.js';
+import { lessons, lessonChartTicks } from '../.test-build/lessons.js';
 import { futureValue, monthlyRate } from '../.test-build/simulator.js';
 const near = (a,b) => assert.ok(Math.abs(a-b)<1e-8, `${a} ≠ ${b}`);
 test('constant, arithmetic and geometric sequences',()=>{
@@ -67,4 +67,72 @@ test('worked substitutions show the result symbol on the left',()=>{
     assert.ok(calculation.includes(' = '),lesson.title);
     assert.ok(!/NaN|Infinity/.test(calculation),lesson.title);
   }
+});
+
+// Exercise the same tick generator used by the SVG renderer, with real lesson data.
+function chart(lessonIndex, values) {
+  const lesson = lessons[lessonIndex];
+  const {curves} = lesson.example(values);
+  const count = Math.max(...curves.map(c => c.values.length));
+  return {curves, ticks: lessonChartTicks(lesson.axis, count)};
+}
+const labels = ticks => ticks.map(t => t.label);
+
+test('progression charts label the first through sixth terms', () => {
+  for (const [lessonIndex, values] of [[0, [1,6]], [1, [1,1,2]]]) {
+    const {curves, ticks} = chart(lessonIndex, values);
+    assert.deepEqual(labels(ticks), [1,2,3,4,5,6]);
+    assert.deepEqual(ticks.map(t => t.index), [0,1,2,3,4,5]);
+    assert.deepEqual(ticks.map(t => curves.at(-1).values[t.index]), [1,2,4,8,16,32]);
+    assert.deepEqual(ticks.map(t => curves.at(-2).values[t.index]), [1,2,3,4,5,6]);
+  }
+  assert.deepEqual(labels(chart(0, [1,3]).ticks), [1,2,3]);
+  assert.deepEqual(labels(chart(0, [1,10]).ticks), [1,3,5,6,8,10]);
+});
+
+test('six-term running sums label zero through six, including the empty sum', () => {
+  const {curves, ticks} = chart(2, [6,1,2]);
+  assert.deepEqual(labels(ticks), [0,1,2,3,4,5,6]);
+  assert.deepEqual(ticks.map(t => t.index), [0,1,2,3,4,5,6]);
+  assert.deepEqual(ticks.map(t => curves[0].values[t.index]), [0,1,3,6,10,15,21]);
+  assert.deepEqual(ticks.map(t => curves[1].values[t.index]), [0,1,3,7,15,31,63]);
+  assert.deepEqual(labels(chart(2, [1,1,2]).ticks), [0,1]);
+});
+
+test('powers label exponent zero at one, not term number one', () => {
+  const {curves, ticks} = chart(4, [2,0]);
+  assert.deepEqual(labels(ticks), [0,2,3,5,6,8]);
+  assert.deepEqual(ticks.map(t => curves[0].values[t.index]), labels(ticks).map(n => 2 ** n));
+  assert.deepEqual(ticks[0], {index: 0, label: 0});
+  assert.equal(curves[0].values[0], 1);
+});
+
+test('financial charts label elapsed periods starting at the opening balance', () => {
+  const yearly = chart(5, [100,10,6]);
+  assert.deepEqual(labels(yearly.ticks), [0,1,2,3,4,5,6]);
+  for (const curve of yearly.curves) {
+    assert.equal(curve.values[yearly.ticks[0].index], 100);
+  }
+  near(yearly.curves[0].values.at(-1), 160);
+  near(yearly.curves[1].values.at(-1), 177.1561);
+
+  const monthly = chart(7, [100,10,0,12]);
+  assert.deepEqual(labels(monthly.ticks), [0,2,5,7,10,12]);
+  for (const curve of monthly.curves) {
+    assert.deepEqual(monthly.ticks.map(t => curve.values[t.index]), labels(monthly.ticks).map(n => 100 + 10*n));
+  }
+
+  for (const i of [6,8,9,12,13]) {
+    const lesson = lessons[i];
+    const {curves, ticks} = chart(i, lesson.controls.map(c => c.value));
+    assert.deepEqual(ticks[0], {index: 0, label: 0});
+    const last = Math.max(...curves.map(c => c.values.length)) - 1;
+    assert.deepEqual(ticks.at(-1), {index: last, label: last});
+  }
+});
+
+test('sample-input charts retain percentage and pound scaling', () => {
+  assert.deepEqual(labels(chart(3, [100,10]).ticks), [0,20,40,60,80,100]);
+  assert.deepEqual(labels(chart(10, [80,100]).ticks), [0,40,80,120,160,200]);
+  assert.deepEqual(labels(chart(11, [80,1,3]).ticks), [0,40,80,120,160,200]);
 });

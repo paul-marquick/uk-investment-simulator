@@ -13,6 +13,19 @@ export type Lesson = {
   given: (values: number[]) => string;
   example: (values: number[]) => Example;
 };
+
+// Keep the point index separate from its displayed mathematical coordinate.
+export function lessonChartTicks(axis: string, count: number): { index: number; label: number }[] {
+  const factor = axis === 'Percentage (%)' ? 10 : axis === 'Example payment (£)' || axis === 'Budget (£)' ? 20 : 1;
+  const offset = axis === 'Term number' ? 1 : 0;
+  // Show every point on short charts (including a six-term sum's empty sum).
+  const tickCount = count <= 7 ? count : 6;
+  return Array.from({length: tickCount}, (_, i) => {
+    const index = Math.round(i * (count - 1) / Math.max(1, tickCount - 1));
+    return {index, label: index * factor + offset};
+  });
+}
+
 const control = (label: string, min: number, max: number, step: number, value: number, suffix = ''): Control => ({label,min,max,step,value,suffix});
 const sequence = (count: number, term: (n: number) => number) => Array.from({length: count}, (_, n) => term(n));
 const curve = (name: string, values: number[]): Curve => ({name,values});
