@@ -344,3 +344,8 @@ button[type="reset"]:hover, #lesson-reset:hover { background: var(--reset-tint);
 
 /* Worked substitutions follow the formula, one calculation per line. */
 .example-calculation, #lesson-calculation { white-space: pre-line; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; line-height: 1.7; }
+
+/* Both symbolic equations and worked substitutions use the same notation styling. */
+#equations code, .math-entry code, .lesson-maths code, #lesson-calculation {
+  display: block; white-space: pre-line; overflow-wrap: anywhere; font-family: var(--bs-font-monospace, monospace); font-size: .88rem; line-height: 1.7; font-variant-numeric: tabular-nums;
+}

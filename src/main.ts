@@ -168,7 +168,7 @@ function renderEquations(): void {
     custom: {title: 'Custom allocation', equations: [['customAllocation', 's = min(1, C / Σqₖ); Cⱼ = min(sqⱼ, Aⱼ)']], note: 'q is the monthly target after escalation. If the adult ISA group exceeds its shared cap, its allocations are reduced proportionally. Unused cash is not redistributed.'},
   };
   const blocks = [...Object.values(allocationEquations).map(block => ({...block, equations: block.equations.filter(([name]) => name !== 'redistribute')})),
-    {title: 'Redistribution and portfolio totals', equations: [['redistribute', 'Repeat proportional allocation of remaining budget subject to capacity'], ['portfolioTotal', 'B total = ΣBⱼ; accessible net = Σ accessible netⱼ']], note: 'Combined adult and child balances; locked pots are excluded only from accessible net.'},
+    {title: 'Redistribution and portfolio totals', equations: [['redistribute', 'Cⱼ = min(C remaining × wⱼ / Σw, remaining capacity Aⱼ)\nC remaining = C remaining − ΣCⱼ\nRepeat with eligible positive weights; accumulate the allocations, respecting the shared ISA cap.'], ['portfolioTotal', 'B total = ΣBⱼ\nAccessible net = Σ accessible netⱼ']], note: 'Combined adult and child balances; locked pots are excluded only from accessible net.'},
     { title: 'Compound growth', equations: [
       ['monthlyRate', `r = [(1 + R)(1 − f)]^(1/12) − 1 = ${percent(rate)}`],
       ['monthlyBalance', 'Bₘ₊₁ = max(0, Bₘ(1 + r) − Tₘ) + Cₘ'],
@@ -213,7 +213,7 @@ function equationEntry(name: string, equation: string, example: {url:string;refe
     <p class="muted">${discipline}</p><code>${equation}</code><p><strong>Variables:</strong> ${variables[name]}</p><p><strong>Derivation / model:</strong> ${rationale}</p>
     <div class="equation-links"><a class="function-name" href="${sourceLink(name)}" target="_blank" rel="noopener noreferrer">${name}()</a>
     <a class="reference-link" href="${example.url}" target="_blank" rel="noopener noreferrer">Reference: ${example.reference}</a></div>
-    <p><strong>Worked example</strong></p><p class="example-given"><strong>Given:</strong> <span ${accumulation?`data-example-given="${name}"`: ''}>${example.given}</span></p><p class="example-calculation" ${accumulation?`data-example="${name}"`:''}>${example.calculation}</p>${related.length ? `<p class="related-links"><strong>Learn:</strong> ${related.map(({lesson, i}) => `<a href="#lesson-title" data-lesson-link="${i}">${i+1}. ${lesson.title}</a>`).join(' · ')}</p>` : ''}</details>`;
+    <p><strong>Worked example</strong></p><p class="example-given"><strong>Given:</strong> <span ${accumulation?`data-example-given="${name}"`: ''}>${example.given}</span></p><code class="example-calculation" ${accumulation?`data-example="${name}"`:''}>${example.calculation}</code>${related.length ? `<p class="related-links"><strong>Learn:</strong> ${related.map(({lesson, i}) => `<a href="#lesson-title" data-lesson-link="${i}">${i+1}. ${lesson.title}</a>`).join(' · ')}</p>` : ''}</details>`;
 }
 function renderFoundations(): void {
   element('foundation-equations').innerHTML = '<h3>Foundational mathematics</h3><p>Start with the Learn tab for a step-by-step introduction.</p>' + Object.entries(foundationExamples()).map(([name,example])=>equationEntry(name,example.equation,example,false,false)).join('');

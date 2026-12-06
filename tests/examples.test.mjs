@@ -22,5 +22,5 @@ test('examples handle zero growth and update when assumptions change', () => {
   assert.match(examples.pensionContribution.calculation, /£125\.00/);
   assert.match(examples.weightedAllocation.calculation, /^C_GIA = [^\n]+ = £25\.00\nC_ISA = [^\n]+ = £75\.00$/);
   assert.match(examples.redistribute.calculation, /^C_GIA = £10\.00$/m);
-  assert.match(examples.redistribute.calculation, /^C_ISA = 60 \+ min\(10, 100 − 60\) = £70\.00 after redistribution$/m);
+  assert.match(examples.redistribute.calculation, /^C_ISA = 60 \+ min\(10, 100 − 60\) = £70\.00$/m);
 });
